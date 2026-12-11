@@ -1,5 +1,6 @@
 package com.hengx.enigmaticenhance;
 
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,8 +33,6 @@ public final class OmniAttributeApplier {
     private static final String NAME_OMNI = "EnigmaticEnhance Omni Attribute";
     private static final int INTERVAL = 10;
 
-    private static int counter;
-
     private OmniAttributeApplier() {}
 
     @SubscribeEvent
@@ -41,10 +40,7 @@ public final class OmniAttributeApplier {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide()) {
             return;
         }
-        if (!RingConfig.omniEnabled()) {
-            return;
-        }
-        if (++counter % INTERVAL != 0) {
+        if (event.player.tickCount % INTERVAL != 0) {
             return;
         }
         apply(event.player);
@@ -60,7 +56,9 @@ public final class OmniAttributeApplier {
         if (omni == null) {
             return;
         }
-        double value = OmniAttribute.effectiveBonus(player.getAttribute(omni));
+        double value = RingConfig.omniEnabled() && RingConfig.omniAttachToPlayers()
+            ? OmniAttribute.effectiveBonus(player.getAttribute(omni)) : 0.0D;
+        Set<String> blacklist = RingConfig.omniAttributeBlacklist();
 
         for (Attribute attribute : ForgeRegistries.ATTRIBUTES) {
             if (attribute == omni || !player.getAttributes().hasAttribute(attribute)) {
@@ -71,7 +69,12 @@ public final class OmniAttributeApplier {
                 continue;
             }
             AttributeModifier existing = instance.getModifier(UUID_OMNI);
-            if (value == 0.0D) {
+            boolean excluded = value == 0.0D;
+            if (!excluded && !blacklist.isEmpty()) {
+                var key = ForgeRegistries.ATTRIBUTES.getKey(attribute);
+                excluded = key != null && blacklist.contains(key.toString());
+            }
+            if (excluded) {
                 if (existing != null) {
                     instance.removeModifier(UUID_OMNI);
                 }

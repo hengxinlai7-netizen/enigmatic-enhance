@@ -33,7 +33,21 @@ public final class ItemConfig {
     /** 4.5.0:未完成内容的获得途径开关(默认 false)。 */
     public static final ForgeConfigSpec.BooleanValue UNFINISHED_ALLOW_ACQUISITION;
 
-    private static final Set<String> DISABLED_CACHE = new LinkedHashSet<>();
+    private record IdSnapshot(List<? extends String> source, Set<String> normalized) {}
+
+    private static volatile IdSnapshot disabledSnapshot;
+    private static volatile IdSnapshot effectBlacklistSnapshot;
+
+    private static IdSnapshot normalizeIds(List<? extends String> source, Set<String> builtins) {
+        List<? extends String> copy = java.util.Collections.unmodifiableList(new ArrayList<>(source));
+        Set<String> normalized = new LinkedHashSet<>(builtins);
+        for (String id : copy) {
+            if (id != null && !id.isBlank()) {
+                normalized.add(id.trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        return new IdSnapshot(copy, java.util.Collections.unmodifiableSet(normalized));
+    }
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -88,24 +102,24 @@ public final class ItemConfig {
     private ItemConfig() {
     }
 
-    /** 被禁用的物品 id 集合(带缓存,配置重载时清空)。 */
+    /** 不暴露可变共享集合;配置内容变化时才重建快照。 */
     public static Set<String> disabledItemIds() {
         try {
-            DISABLED_CACHE.clear();
-            for (String s : DISABLED_ITEM_IDS.get()) {
-                if (s != null && !s.isBlank()) {
-                    DISABLED_CACHE.add(s.trim().toLowerCase(java.util.Locale.ROOT));
-                }
+            List<? extends String> source = DISABLED_ITEM_IDS.get();
+            IdSnapshot snapshot = disabledSnapshot;
+            if (snapshot == null || !snapshot.source().equals(source)) {
+                snapshot = normalizeIds(source, Set.of());
+                disabledSnapshot = snapshot;
             }
+            return snapshot.normalized();
         }
-        catch (Throwable t) {
+        catch (RuntimeException | LinkageError t) {
             return Set.of();
         }
-        return DISABLED_CACHE;
     }
 
     public static boolean isItemDisabled(String itemId) {
-        return itemId != null && disabledItemIds().contains(itemId.toLowerCase(java.util.Locale.ROOT));
+        return itemId != null && disabledItemIds().contains(itemId.trim().toLowerCase(java.util.Locale.ROOT));
     }
 
     public static boolean hideDisabledFromTab() {
@@ -156,21 +170,18 @@ public final class ItemConfig {
 
     /** 大地护符的 buff 黑名单(小写 effect id)。 */
     public static java.util.Set<String> earthAmuletBlacklistedEffects() {
-        // 4.3.1:这两条做成【内置默认】,永远生效。
-        // 原因:Forge 不会覆盖已存在的配置值,旧存档里的 effectBlacklist = [] 会让
-        // 新版默认值完全不生效(实测就是这样)。
-        java.util.Set<String> out = new java.util.LinkedHashSet<>(BUILTIN_BLACKLIST);
         try {
-            for (String s : EARTH_AMULET_EFFECT_BLACKLIST.get()) {
-                if (s != null && !s.isBlank()) {
-                    out.add(s.trim().toLowerCase(java.util.Locale.ROOT));
-                }
+            List<? extends String> source = EARTH_AMULET_EFFECT_BLACKLIST.get();
+            IdSnapshot snapshot = effectBlacklistSnapshot;
+            if (snapshot == null || !snapshot.source().equals(source)) {
+                snapshot = normalizeIds(source, BUILTIN_BLACKLIST);
+                effectBlacklistSnapshot = snapshot;
             }
+            return snapshot.normalized();
         }
-        catch (Throwable t) {
-            return java.util.Set.of();
+        catch (RuntimeException | LinkageError t) {
+            return BUILTIN_BLACKLIST;
         }
-        return out;
     }
 
     /** 这个效果是否被黑名单挡掉。 */

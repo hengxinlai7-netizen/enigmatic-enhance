@@ -53,12 +53,13 @@ public final class BloodCalamityHandler {
         if (effect == null || entity == null) {
             return;
         }
+        boolean previous = ALLOW_REMOVE.get();
         ALLOW_REMOVE.set(Boolean.TRUE);
         try {
-            entity.removeEffect(effect);
+            ModEffectGuard.removeEffect(entity, effect);
         }
         finally {
-            ALLOW_REMOVE.set(Boolean.FALSE);
+            ALLOW_REMOVE.set(previous);
         }
     }
 
@@ -131,10 +132,6 @@ public final class BloodCalamityHandler {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        // 4.5.0:配置开关(默认开启)
-        if (!RingConfig.bloodCalamityEnabled()) {
-            return;
-        }
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) {
             return;
         }
@@ -148,7 +145,7 @@ public final class BloodCalamityHandler {
             return;
         }
         try {
-            if (!player.hasEffect(effect)) {
+            if (!RingConfig.bloodCalamityEnabled() || !player.hasEffect(effect)) {
                 armor.removeModifier(ARMOR_UUID);
                 return;
             }

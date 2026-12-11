@@ -47,11 +47,44 @@ final class BedtimeReadingSelfTest {
         boolean d = testConfigOff(level, player);
         boolean e = testOtherCurses(level, player);
         boolean f = testRealInjection(level, player);
-        boolean all = a && b && c && d && e && f;
+        boolean g = testPatchouliBook();
+        boolean all = a && b && c && d && e && f && g;
         log(" 睡前读物小结 T27a=" + a + " T27b=" + b + " T27c=" + c + " T27d=" + d + " T27e=" + e
-            + " T27f(真实注入)=" + f + " => " + (all ? "PASS" : "FAIL"));
+            + " T27f(真实注入)=" + f + " T27g(Patchouli单物品)=" + g + " => " + (all ? "PASS" : "FAIL"));
         cleanup(player);
         return all;
+    }
+
+    private static boolean testPatchouliBook() {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("patchouli")) {
+            log("T27g SKIP Patchouli not installed");
+            return true;
+        }
+        boolean ok = false;
+        try {
+            Class<?> registryType = Class.forName("vazkii.patchouli.common.book.BookRegistry");
+            Object registry = registryType.getField("INSTANCE").get(null);
+            var books = (java.util.Map<?, ?>) registryType.getField("books").get(registry);
+            Object book = books.get(new ResourceLocation("enigmaticenhance", "bedtime_reading"));
+            Item item = ModItems.bedtimeReadingOrNull();
+            long registered = ForgeRegistries.ITEMS.getValues().stream().filter(value -> value instanceof BedtimeReadingItem).count();
+            long creative = CreativeTabContents.items().stream().filter(value -> value == item).count();
+            if (book != null) {
+                Class<?> type = book.getClass();
+                ItemStack actual = (ItemStack) type.getMethod("getBookItem").invoke(book);
+                boolean noGeneratedBook = type.getField("noBook").getBoolean(book);
+                boolean noExtraTab = type.getField("creativeTab").get(book) == null;
+                ok = noGeneratedBook && noExtraTab && actual.is(item) && registered == 1 && creative == 1;
+                log("T27g noGeneratedBook=" + noGeneratedBook + " noExtraTab=" + noExtraTab
+                    + " actualItem=" + ForgeRegistries.ITEMS.getKey(actual.getItem())
+                    + " registered=" + registered + " creative=" + creative);
+            }
+        }
+        catch (ReflectiveOperationException | RuntimeException error) {
+            log("T27g Patchouli verification failed: " + error);
+        }
+        check("T27g", ok);
+        return ok;
     }
 
     // ------------------------------------------------------------------ T27a 定义 / 配方

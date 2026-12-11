@@ -2,6 +2,7 @@
 
 package com.hengx.enigmaticenhance;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,6 +12,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
@@ -31,31 +33,41 @@ public final class EnigmaticNetwork {
     /** 在 mod 构造里调用(双端)。 */
     public static void register() {
         CHANNEL.registerMessage(0, BookTogglePacket.class,
-            BookTogglePacket::encode, BookTogglePacket::decode, BookTogglePacket::handle);
+            BookTogglePacket::encode, BookTogglePacket::decode, BookTogglePacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, ItemTogglePacket.class,
-            ItemTogglePacket::encode, ItemTogglePacket::decode, ItemTogglePacket::handle);
+            ItemTogglePacket::encode, ItemTogglePacket::decode, ItemTogglePacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(2, BagHudPacket.class,
-            BagHudPacket::encode, BagHudPacket::decode, BagHudPacket::handle);
+            BagHudPacket::encode, BagHudPacket::decode, BagHudPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(3, NoClipPacket.class,
-            NoClipPacket::encode, NoClipPacket::decode, NoClipPacket::handle);
+            NoClipPacket::encode, NoClipPacket::decode, NoClipPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(4, TravelerDataPacket.class,
-            TravelerDataPacket::encode, TravelerDataPacket::decode, TravelerDataPacket::handle);
+            TravelerDataPacket::encode, TravelerDataPacket::decode, TravelerDataPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(5, CastSpellPacket.class,
-            CastSpellPacket::encode, CastSpellPacket::decode, CastSpellPacket::handle);
+            CastSpellPacket::encode, CastSpellPacket::decode, CastSpellPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(6, ValueEditorPacket.class,
-            ValueEditorPacket::encode, ValueEditorPacket::decode, ValueEditorPacket::handle);
+            ValueEditorPacket::encode, ValueEditorPacket::decode, ValueEditorPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
-          // 2.4.0:假账生成器 —— 客户端提交统计改动
-          CHANNEL.registerMessage(7, FakeLedgerPacket.class,
-              FakeLedgerPacket::encode, FakeLedgerPacket::decode, FakeLedgerPacket::handle);
+        // 2.4.0:假账生成器 —— 客户端提交统计改动
+        CHANNEL.registerMessage(7, FakeLedgerPacket.class,
+            FakeLedgerPacket::encode, FakeLedgerPacket::decode, FakeLedgerPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
-          // 2.5.0:数值编辑器 —— 清除(移除)目标实体
-          CHANNEL.registerMessage(8, ClearEntityPacket.class,
-              ClearEntityPacket::encode, ClearEntityPacket::decode, ClearEntityPacket::handle);
+        // 2.5.0:数值编辑器 —— 清除(移除)目标实体
+        CHANNEL.registerMessage(8, ClearEntityPacket.class,
+            ClearEntityPacket::encode, ClearEntityPacket::decode, ClearEntityPacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
-          // 2.8.0:龙首穿墙开关(客户端按键 → 服务端)
-          CHANNEL.registerMessage(9, NoClipTogglePacket.class,
-              NoClipTogglePacket::encode, NoClipTogglePacket::decode, NoClipTogglePacket::handle);
+        // 2.8.0:龙首穿墙开关(客户端按键 → 服务端)
+        CHANNEL.registerMessage(9, NoClipTogglePacket.class,
+            NoClipTogglePacket::encode, NoClipTogglePacket::decode, NoClipTogglePacket::handle,
+            Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     /**
@@ -157,6 +169,10 @@ public final class EnigmaticNetwork {
      */
     public static final class BagHudPacket {
 
+        private static final int MAX_ENTRIES = 512;
+        private static final int MAX_ID_LENGTH = 256;
+        private static final int MAX_VALUE_LENGTH = 512;
+
         private final java.util.List<BagHudEffects.Entry> entries;
 
         public BagHudPacket(java.util.List<BagHudEffects.Entry> entries) {
@@ -166,20 +182,23 @@ public final class EnigmaticNetwork {
         public static void encode(BagHudPacket msg, FriendlyByteBuf buf) {
             buf.writeVarInt(msg.entries.size());
             for (BagHudEffects.Entry e : msg.entries) {
-                buf.writeUtf(e.bookId());
-                buf.writeUtf(e.effectKey());
-                buf.writeUtf(e.value());
+                buf.writeUtf(e.bookId(), MAX_ID_LENGTH);
+                buf.writeUtf(e.effectKey(), MAX_ID_LENGTH);
+                buf.writeUtf(e.value(), MAX_VALUE_LENGTH);
                 buf.writeBoolean(e.active());
-                buf.writeUtf(e.detail());
+                buf.writeUtf(e.detail(), MAX_VALUE_LENGTH);
             }
         }
 
         public static BagHudPacket decode(FriendlyByteBuf buf) {
             int size = buf.readVarInt();
+            if (size < 0 || size > MAX_ENTRIES) {
+                throw new io.netty.handler.codec.DecoderException("Invalid bag HUD entry count: " + size);
+            }
             java.util.List<BagHudEffects.Entry> list = new java.util.ArrayList<>(size);
             for (int i = 0; i < size; i++) {
-                list.add(new BagHudEffects.Entry(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readBoolean(),
-                    buf.readUtf()));
+                list.add(new BagHudEffects.Entry(buf.readUtf(MAX_ID_LENGTH), buf.readUtf(MAX_ID_LENGTH),
+                    buf.readUtf(MAX_VALUE_LENGTH), buf.readBoolean(), buf.readUtf(MAX_VALUE_LENGTH)));
             }
             return new BagHudPacket(list);
         }

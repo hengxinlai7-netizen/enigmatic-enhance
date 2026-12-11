@@ -1,0 +1,399 @@
+2026-12-11 22:48:30,210 main WARN Advanced terminal features are not available in this environment
+[22:48:30] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserver, --fml.forgeVersion, 47.2.20, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412, --nogui]
+[22:48:30] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 21.0.8 by Microsoft; OS Windows 11 arch amd64 version 10.0
+[22:48:30] [main/WARN] [ne.mi.fm.lo.FMLConfig/CORE]: Configuration file C:\Users\hengx\Documents\deepseek-harness\default-workspace\enigmatic-enhance\verification\runtime-featureopt\config\fml.toml is not correct. Correcting
+[22:48:30] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[22:48:30] [main/INFO] [ne.mi.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[22:48:30] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserver
+[22:48:30] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/C:/Users/hengx/Documents/deepseek-harness/default-workspace/.prodserver/libraries/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar%2365!/ Service=ModLauncher Env=SERVER
+[22:48:31] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file C:\Users\hengx\Documents\deepseek-harness\default-workspace\.prodserver\libraries\net\minecraftforge\fmlcore\1.20.1-47.2.20\fmlcore-1.20.1-47.2.20.jar is missing mods.toml file
+[22:48:31] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file C:\Users\hengx\Documents\deepseek-harness\default-workspace\.prodserver\libraries\net\minecraftforge\javafmllanguage\1.20.1-47.2.20\javafmllanguage-1.20.1-47.2.20.jar is missing mods.toml file
+[22:48:31] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file C:\Users\hengx\Documents\deepseek-harness\default-workspace\.prodserver\libraries\net\minecraftforge\lowcodelanguage\1.20.1-47.2.20\lowcodelanguage-1.20.1-47.2.20.jar is missing mods.toml file
+[22:48:31] [main/WARN] [ne.mi.fm.lo.mo.ModFileParser/LOADING]: Mod file C:\Users\hengx\Documents\deepseek-harness\default-workspace\.prodserver\libraries\net\minecraftforge\mclanguage\1.20.1-47.2.20\mclanguage-1.20.1-47.2.20.jar is missing mods.toml file
+[22:48:31] [main/INFO] [ne.mi.fm.lo.mo.JarInJarDependencyLocator/]: No dependencies to load found. Skipping!
+[22:48:32] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[22:48:32] [main/INFO] [mixin/]: Successfully loaded Mixin Connector [com.aizistral.enigmaticlegacy.MixinConnector]
+[22:48:32] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserver' with arguments [--nogui]
+[22:48:33] [main/WARN] [mixin/]: Error loading class: com/ianm1647/ancientreforging/screen/AncientReforgingMenu (java.lang.ClassNotFoundException: com.ianm1647.ancientreforging.screen.AncientReforgingMenu)
+[22:48:33] [main/WARN] [mixin/]: @Mixin target com.ianm1647.ancientreforging.screen.AncientReforgingMenu was not found enigmaticenhance.optional.mixins.json:AncientReforgeMixin
+[22:48:33] [main/WARN] [mixin/]: Error loading class: dev/shadowsoffire/apotheosis/ench/table/ApothEnchantmentMenu (java.lang.ClassNotFoundException: dev.shadowsoffire.apotheosis.ench.table.ApothEnchantmentMenu)
+[22:48:33] [main/WARN] [mixin/]: @Mixin target dev.shadowsoffire.apotheosis.ench.table.ApothEnchantmentMenu was not found enigmaticenhance.optional.mixins.json:PearlApothEnchantMixin
+[22:48:33] [main/WARN] [mixin/]: Error loading class: dev/shadowsoffire/apotheosis/adventure/affix/reforging/ReforgingMenu (java.lang.ClassNotFoundException: dev.shadowsoffire.apotheosis.adventure.affix.reforging.ReforgingMenu)
+[22:48:33] [main/WARN] [mixin/]: @Mixin target dev.shadowsoffire.apotheosis.adventure.affix.reforging.ReforgingMenu was not found enigmaticenhance.optional.mixins.json:PearlReforgeMixin
+[22:48:33] [main/WARN] [mixin/]: Error loading class: dev/shadowsoffire/apotheosis/adventure/affix/augmenting/AugmentingMenu (java.lang.ClassNotFoundException: dev.shadowsoffire.apotheosis.adventure.affix.augmenting.AugmentingMenu)
+[22:48:33] [main/WARN] [mixin/]: @Mixin target dev.shadowsoffire.apotheosis.adventure.affix.augmenting.AugmentingMenu was not found enigmaticenhance.optional.mixins.json:AugmentingSigilMixin
+[22:48:33] [main/WARN] [mixin/]: Error loading class: dev/shadowsoffire/apotheosis/adventure/affix/reforging/ReforgingMenu (java.lang.ClassNotFoundException: dev.shadowsoffire.apotheosis.adventure.affix.reforging.ReforgingMenu)
+[22:48:33] [main/WARN] [mixin/]: @Mixin target dev.shadowsoffire.apotheosis.adventure.affix.reforging.ReforgingMenu was not found enigmaticenhance.optional.mixins.json:ReforgingMenuMixin
+[22:48:33] [main/WARN] [mixin/]: Error loading class: net/darkhax/darkutils/features/charms/CharmEffects (java.lang.ClassNotFoundException: net.darkhax.darkutils.features.charms.CharmEffects)
+[22:48:33] [main/WARN] [mixin/]: Error loading class: com/brandon3055/csg/ModEventHandler (java.lang.ClassNotFoundException: com.brandon3055.csg.ModEventHandler)
+[22:48:33] [main/WARN] [mixin/]: Error loading class: vazkii/quark/content/tweaks/module/AutomaticRecipeUnlockModule (java.lang.ClassNotFoundException: vazkii.quark.content.tweaks.module.AutomaticRecipeUnlockModule)
+[22:48:36] [main/INFO] [mixin/]: Mixing MixinLivingEntity from enigmaticlegacy.mixins.json into net.minecraft.world.entity.LivingEntity
+[22:48:37] [main/INFO] [mixin/]: Mixing MixinPlayer from enigmaticlegacy.mixins.json into net.minecraft.world.entity.player.Player
+[22:48:37] [main/INFO] [mixin/]: Mixing MixinMobEffect from enigmaticlegacy.mixins.json into net.minecraft.world.effect.MobEffect
+[22:48:38] [main/INFO] [mixin/]: Mixing AccessorAbstractArrowEntity from enigmaticlegacy.mixins.json into net.minecraft.world.entity.projectile.AbstractArrow
+[22:48:39] [main/INFO] [mixin/]: Mixing MixinEnchantmentContainer from enigmaticlegacy.mixins.json into net.minecraft.world.inventory.EnchantmentMenu
+[22:48:39] [main/INFO] [mixin/]: Renaming synthetic method lambda$onEnchantedItem$0(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/inventory/EnchantmentMenu;ILnet/minecraft/world/entity/player/Player;ILnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V to md411cdc$lambda$onEnchantedItem$0$0 in enigmaticlegacy.mixins.json:MixinEnchantmentContainer
+[22:48:39] [main/INFO] [mixin/]: Mixing MixinItemStack from enigmaticlegacy.mixins.json into net.minecraft.world.item.ItemStack
+[22:48:40] [main/INFO] [mixin/]: Mixing MixinEnderEyeItem from enigmaticlegacy.mixins.json into net.minecraft.world.item.EnderEyeItem
+[22:48:40] [main/INFO] [mixin/]: Mixing MixinCrossbowItem from enigmaticlegacy.mixins.json into net.minecraft.world.item.CrossbowItem
+[22:48:41] [main/INFO] [mixin/]: Mixing MixinEnderDragon from enigmaticlegacy.mixins.json into net.minecraft.world.entity.boss.enderdragon.EnderDragon
+[22:48:41] [main/INFO] [mixin/]: Renaming synthetic method lambda$onTickDeath$0(Lnet/minecraft/server/level/ServerPlayer;)V to md411cdc$lambda$onTickDeath$0$0 in enigmaticlegacy.mixins.json:MixinEnderDragon
+[22:48:41] [main/INFO] [mixin/]: Mixing MixinShulker from enigmaticlegacy.mixins.json into net.minecraft.world.entity.monster.Shulker
+[22:48:41] [main/INFO] [mixin/]: Mixing MixinVillagerEntity from enigmaticlegacy.mixins.json into net.minecraft.world.entity.npc.Villager
+[22:48:41] [main/INFO] [mixin/]: Mixing MixinVillager from enigmaticlegacy.mixins.json into net.minecraft.world.entity.npc.Villager
+[22:48:41] [main/INFO] [mixin/]: Mixing MixinBindingCurseEnchantment from enigmaticlegacy.mixins.json into net.minecraft.world.item.enchantment.BindingCurseEnchantment
+[22:48:42] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Constructing mod instance...
+[22:48:42] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Constructing mod instance...
+[22:48:42] [modloading-worker-0/INFO] [ne.mi.co.ForgeMod/FORGEMOD]: Forge mod loading, version 47.2.20, for MC 1.20.1 with MCP 20230612.114412
+[22:48:43] [modloading-worker-0/INFO] [ne.mi.co.MinecraftForge/FORGE]: MinecraftForge v47.2.20 Initialized
+[22:48:43] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Mod instance constructed successfully.
+[22:48:43] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Mod instance constructed successfully.
+[22:48:44] [main/INFO] [mixin/]: Mixing MixinForgeHooks from enigmaticlegacy.mixins.json into net.minecraftforge.common.ForgeHooks
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file C:\Users\hengx\Documents\deepseek-harness\default-workspace\enigmatic-enhance\verification\runtime-featureopt\config\enigmaticenhance-common.toml is not correct. Correcting
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.omni was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.omni.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.omni.omniBlockForeign was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.omni.attachToPlayers was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.omni.attributeBlacklist was corrected from null to its default, []. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.compat was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.compat.suppressAddonPunishedState was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.omniBonus was corrected from null to its default, 0.2. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.unbreakable was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.freezeBetrayal was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.hideBetrayalBar was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.allowWithCursedRing was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.mercuryGuardDirectDeath was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.allowWithBrokenRing was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.ring.keepRingOnRelogin was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.allowWithCursedScroll was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.enablerItemId was corrected from null to its default, enigmaticlegacy:fabulous_scroll. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionLightningEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionLightningChance was corrected from null to its default, 100.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionAttackDamagePercent was corrected from null to its default, 100.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionChargeSpread was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionRestoreSweepBoost was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.scroll.scaleOfProtectionToggleEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bagHud was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bagHud.bagTooltipEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.bloodbathLockEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.bloodbathAllowToggle was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.bloodbathLockValue was corrected from null to its default, 1.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.bloodbathLockMode was corrected from null to its default, FIXED. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.bloodbathLockPercent was corrected from null to its default, 1.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bloodbath.showAcquisitionPaths was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.combatInvuln was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.combatInvuln.combatInvulnEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.combatInvuln.combatInvulnTicks was corrected from null to its default, 12. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.combatInvuln.combatInvulnOutput was corrected from null to its default, 1. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.combatInvuln.combatInvulnWhitelist was corrected from null to its default, [tacz:bullet, tacz:bullet_ignore_armor, tacz:bullet_void, tacz:bullet_void_ignore_armor, terra_entity:summon, terra_entity:summoner, com.tacz.guns, org.confluence.terraentity]. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.hellBladeGuaranteed was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.hellBladeChance was corrected from null to its default, 0.15. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.pearlInfusionEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.pearlExtraEnchantOnlyExisting was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.handOfExecution was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.handOfExecution.enabled was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.handOfExecution.executeOnLethal was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.spellstoneBoostEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.spellstoneBoostChance was corrected from null to its default, 0.15. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.spellstoneBoostRolls was corrected from null to its default, 1.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.lootGuarantee.spellstoneBoostWeight was corrected from null to its default, 1.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.magnet was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.magnet.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.magnet.range was corrected from null to its default, 36. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.forgerGem was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.forgerGem.anvilUpgradeEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.forgerGem.tooltipEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.allDamageCritEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.allDamageCritChance was corrected from null to its default, 50.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.beaconEnhanceEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.bastionTreasureEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.sharpshooterEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.mirrorShatterEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.sunBottleEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.warFogEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.spiritLightEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.styxWaterEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.fishingHaulEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.fishingHaulCatchMultiplier was corrected from null to its default, 2.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.fishingHaulBagMultiplier was corrected from null to its default, 1.5. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.evilEssenceEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.unbreakableEnchantEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.elementalMagicEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.elementalSpellCastEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.mercurySerpentEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.taczSpellCastEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.bloodCalamityEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.calamityOriginEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.eternalSilenceEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.enhancements.valueEditorEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.cursedRing was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.cursedRing.fourthCurseFixEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.cursedRing.fourthCurseFixResidualPercent was corrected from null to its default, 0.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.engine was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.engine.disableLightningItemClear was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony.lockedFoodLevel was corrected from null to its default, 0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony.lockedSaturation was corrected from null to its default, 20.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony.healIntervalTicks was corrected from null to its default, 10. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.gluttony.healAmount was corrected from null to its default, 1.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.pearl was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.pearl.fixEnchantingTable was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.pearl.freeReforge was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.books was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.books.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.books.toggleEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.adventureCharmAllowMining was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.despairInsigniaAllowMining was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.miningTooltip was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.convertOnDeath was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.convertHandsOnly was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.convertNotify was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt.disabledWhileSneaking was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt.lootEnabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt.yieldToWonderenchant was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.autoSmelt.lootOnlyAcquisition was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonPact was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonPact.lethal was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.speedMode was corrected from null to its default, PERCENT. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.speedValue was corrected from null to its default, 0.5. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.healthPerBiome was corrected from null to its default, 2.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.attackPerDimension was corrected from null to its default, 2.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.maxBiomes was corrected from null to its default, 256. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.maxDimensions was corrected from null to its default, 32. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.travelerHat.maxHealthBonus was corrected from null to its default, 40.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonBone was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonBone.healBlockSeconds was corrected from null to its default, 5. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonBone.maxAbsorption was corrected from null to its default, 20.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.demonBone.radius was corrected from null to its default, 16.0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bedtimeReading was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.bedtimeReading.fixSeventhCurse was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.abyssalEarthHeart was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.abyssalEarthHeart.enabled was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.abyssalEarthHeart.autoDeriveTriggers was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.abyssalEarthHeart.extraTriggerItems was corrected from null to its default, []. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.logStartupLine was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.debugLog was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.debug was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key enigmaticenhance.debug.dataSelfCheck was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file C:\Users\hengx\Documents\deepseek-harness\default-workspace\enigmatic-enhance\verification\runtime-featureopt\config\enigmaticenhance-items.toml is not correct. Correcting
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key unfinished was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key unfinished.allowAcquisition was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.disabledItemIds was corrected from null to its default, []. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.hideDisabledFromCreativeTab was corrected from null to its default, true. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.maxPotionTypes was corrected from null to its default, 1. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.unlimitedPotionTypes was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.maxCapturedItems was corrected from null to its default, 0. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.allowInstantEffects was corrected from null to its default, false. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.maxEffectLevel was corrected from null to its default, 1. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key items.earthAmulet.effectBlacklist was corrected from null to its default, [minecraft:resistance, irons_spellbooks:evasion]. 
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file C:\Users\hengx\Documents\deepseek-harness\default-workspace\enigmatic-enhance\verification\runtime-featureopt\config\curios-common.toml is not correct. Correcting
+[22:48:44] [main/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key slots was corrected from null to its default, []. 
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Initializing common setup phase...
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Initializing common setup phase...
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Registering packets...
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Registering packets...
+[22:48:44] [modloading-worker-0/INFO] [mixin/]: Mixing MixinPlayerList from enigmaticlegacy.mixins.json into net.minecraft.server.players.PlayerList
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Common setup phase finished successfully.
+[22:48:44] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Registering triggers...
+[22:48:44] [modloading-worker-0/INFO] [mixin/]: Mixing MixinEnterBlockTrigger from enigmaticlegacy.mixins.json into net.minecraft.advancements.critereon.EnterBlockTrigger
+[22:48:44] [modloading-worker-0/INFO] [mixin/]: Mixing MixinInventoryChangeTrigger from enigmaticlegacy.mixins.json into net.minecraft.advancements.critereon.InventoryChangeTrigger
+[22:48:45] [modloading-worker-0/INFO] [mixin/]: Mixing MixinSummonedEntityTrigger from enigmaticlegacy.mixins.json into net.minecraft.advancements.critereon.SummonedEntityTrigger
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Registering stats...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Common setup phase finished successfully.
+[22:48:45] [main/INFO] [enigmaticenhance/]: [����������ǿ] �����Լ�ͨ��: tag 13 �� / �䷽ 28 ��
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Sending messages to Curios API...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Initializing load completion phase...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Initializing load completion phase...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Registering brewing recipes...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Registering brewing recipes...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Registering triggers...
+[22:48:45] [modloading-worker-0/INFO] [Enigmatic Addons/INFO]: Load completion phase finished successfully
+[22:48:45] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Starting version check at https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json
+java.exe : java.net.SocketException: Connection reset
+所在位置 行:1 字符: 129
++ ... ew($false); & 'C:/Program Files/Microsoft/jdk-21.0.8.9-hotspot/bin/ja ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (java.net.Socket...onnection reset:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+	at java.base/sun.nio.ch.NioSocketImpl.implRead(NioSocketImpl.java:318)
+	at java.base/sun.nio.ch.NioSocketImpl.read(NioSocketImpl.java:346)
+	at java.base/sun.nio.ch.NioSocketImpl$1.read(NioSocketImpl.java:796)
+	at java.base/java.net.Socket$SocketInputStream.read(Socket.java:1099)
+	at java.base/sun.security.ssl.SSLSocketInputRecord.read(SSLSocketInputRecord.java:489)
+	at java.base/sun.security.ssl.SSLSocketInputRecord.readHeader(SSLSocketInputRecord.java:483)
+	at java.base/sun.security.ssl.SSLSocketInputRecord.decode(SSLSocketInputRecord.java:160)
+	at java.base/sun.security.ssl.SSLTransport.decode(SSLTransport.java:111)
+	at java.base/sun.security.ssl.SSLSocketImpl.decode(SSLSocketImpl.java:1506)
+	at java.base/sun.security.ssl.SSLSocketImpl.readHandshakeRecord(SSLSocketImpl.java:1421)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:455)
+	at java.base/sun.security.ssl.SSLSocketImpl.startHandshake(SSLSocketImpl.java:426)
+	at java.base/sun.net.www.protocol.https.HttpsClient.afterConnect(HttpsClient.java:586)
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.
+java:187)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1691)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1615)
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getInputStream(HttpsURLConnectionImpl.java:223)
+	at java.base/java.net.URL.openStream(URL.java:1325)
+	at TRANSFORMER/enigmaticlegacy@2.30.1/com.aizistral.enigmaticlegacy.handlers.EnigmaticUpdateHandler.getNewestVersion(E
+nigmaticUpdateHandler.java:105)
+	at TRANSFORMER/enigmaticlegacy@2.30.1/com.aizistral.enigmaticlegacy.handlers.EnigmaticUpdateHandler.init(EnigmaticUpda
+teHandler.java:74)
+	at TRANSFORMER/enigmaticlegacy@2.30.1/com.aizistral.enigmaticlegacy.EnigmaticLegacy.onLoadComplete(EnigmaticLegacy.jav
+a:320)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.doCastFilter(EventBus.java:260)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.lambda$addListener$11(EventBus.java:2
+52)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:315)
+	at MC-BOOTSTRAP/net.minecraftforge.eventbus/net.minecraftforge.eventbus.EventBus.post(EventBus.java:296)
+	at LAYER PLUGIN/javafmllanguage@1.20.1-47.2.20/net.minecraftforge.fml.javafmlmod.FMLModContainer.acceptEvent(FMLModCon
+tainer.java:114)
+	at LAYER PLUGIN/fmlcore@1.20.1-47.2.20/net.minecraftforge.fml.ModContainer.lambda$buildTransitionHandler$4(ModContaine
+r.java:125)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.exec(CompletableFuture.java:1796)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+[22:48:47] [Forge Version Check/INFO] [ne.mi.fm.VersionChecker/]: [forge] Found status: OUTDATED Current: 47.2.20 Target: 47.4.28
+[22:49:07] [modloading-worker-0/ERROR] [Enigmatic Legacy/ERROR]: Encountered exception when trying to fetch devoted believers from Enigmatic Legacy's repository:
+[22:49:07] [modloading-worker-0/ERROR] [Enigmatic Legacy/CATCHING]: Catching
+java.net.ConnectException: Connection timed out: connect
+	at sun.nio.ch.Net.connect0(Native Method) ~[?:?] {}
+	at sun.nio.ch.Net.connect(Net.java:589) ~[?:?] {}
+	at sun.nio.ch.Net.connect(Net.java:578) ~[?:?] {}
+	at sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:583) ~[?:?] {}
+	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327) ~[?:?] {}
+	at java.net.Socket.connect(Socket.java:751) ~[?:?] {}
+	at sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?] {}
+	at sun.security.ssl.BaseSSLSocketImpl.connect(BaseSSLSocketImpl.java:181) ~[?:?] {}
+	at sun.net.NetworkClient.doConnect(NetworkClient.java:183) ~[?:?] {}
+	at sun.net.www.http.HttpClient.openServer(HttpClient.java:531) ~[?:?] {}
+	at sun.net.www.http.HttpClient.openServer(HttpClient.java:636) ~[?:?] {}
+	at sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:264) ~[?:?] {}
+	at sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:377) ~[?:?] {}
+	at sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:193) ~[?:?] {}
+	at sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1253) ~[?:?] {}
+	at sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1139) ~[?:?] {}
+	at sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:179) ~[?:?] {}
+	at sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1691) ~[?:?] {}
+	at sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1615) ~[?:?] {}
+	at sun.net.www.protocol.https.HttpsURLConnectionImpl.getInputStream(HttpsURLConnectionImpl.java:223) ~[?:?] {}
+	at java.net.URL.openStream(URL.java:1325) ~[?:?] {}
+	at com.aizistral.enigmaticlegacy.handlers.DevotedBelieversHandler.fetchDevotedBelievers(DevotedBelieversHandler.java:136) ~[Enigmaticlegacy-2.30.1-1.jar%23110!/:2.30.1] {re:classloading}
+	at com.aizistral.enigmaticlegacy.handlers.DevotedBelieversHandler.loadDevotedBelievers(DevotedBelieversHandler.java:43) ~[Enigmaticlegacy-2.30.1-1.jar%23110!/:2.30.1] {re:classloading}
+	at com.aizistral.enigmaticlegacy.handlers.DevotedBelieversHandler.<clinit>(DevotedBelieversHandler.java:27) ~[Enigmaticlegacy-2.30.1-1.jar%23110!/:2.30.1] {re:classloading}
+	at com.aizistral.enigmaticlegacy.EnigmaticLegacy.onLoadComplete(EnigmaticLegacy.java:324) ~[Enigmaticlegacy-2.30.1-1.jar%23110!/:2.30.1] {re:classloading,pl:runtimedistcleaner:A,re:mixin,pl:runtimedistcleaner:A}
+	at net.minecraftforge.eventbus.EventBus.doCastFilter(EventBus.java:260) ~[eventbus-6.0.5.jar%2352!/:?] {}
+	at net.minecraftforge.eventbus.EventBus.lambda$addListener$11(EventBus.java:252) ~[eventbus-6.0.5.jar%2352!/:?] {}
+	at net.minecraftforge.eventbus.EventBus.post(EventBus.java:315) ~[eventbus-6.0.5.jar%2352!/:?] {}
+	at net.minecraftforge.eventbus.EventBus.post(EventBus.java:296) ~[eventbus-6.0.5.jar%2352!/:?] {}
+	at net.minecraftforge.fml.javafmlmod.FMLModContainer.acceptEvent(FMLModContainer.java:114) ~[javafmllanguage-1.20.1-47.2.20.jar%23115!/:?] {}
+	at net.minecraftforge.fml.ModContainer.lambda$buildTransitionHandler$4(ModContainer.java:125) ~[fmlcore-1.20.1-47.2.20.jar%23114!/:?] {}
+	at java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1804) ~[?:?] {}
+	at java.util.concurrent.CompletableFuture$AsyncRun.exec(CompletableFuture.java:1796) ~[?:?] {}
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387) ~[?:?] {}
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312) ~[?:?] {}
+	at java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843) ~[?:?] {}
+	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808) ~[?:?] {}
+	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188) ~[?:?] {}
+[22:49:07] [modloading-worker-0/ERROR] [Enigmatic Legacy/ERROR]: No backup found.
+[22:49:07] [modloading-worker-0/INFO] [Enigmatic Legacy/INFO]: Load completion phase finished successfully
+[22:49:08] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[22:49:09] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/hengx/Documents/deepseek-harness/default-workspace/.prodserver/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23113!/assets/.mcassetsroot' uses unexpected schema
+[22:49:09] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/C:/Users/hengx/Documents/deepseek-harness/default-workspace/.prodserver/libraries/net/minecraft/server/1.20.1-20230612.114412/server-1.20.1-20230612.114412-srg.jar%23113!/data/.mcassetsroot' uses unexpected schema
+[22:49:09] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[22:49:09] [main/INFO] [mixin/]: Mixing AccessorAdvancementCommands from enigmaticlegacy.mixins.json into net.minecraft.server.commands.AdvancementCommands
+[22:49:09] [main/INFO] [mixin/]: Renaming @Accessor method getAdvancementSuggestions()Lcom/mojang/brigadier/suggestion/SuggestionProvider; to getAdvancementSuggestions_$md$411cdc$0 in enigmaticlegacy.mixins.json:AccessorAdvancementCommands
+[22:49:11] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[22:49:11] [main/INFO] [minecraft/AdvancementList]: Loaded 1547 advancements
+[22:49:11] [main/INFO] [to.th.cu.Curios/]: Loaded 12 curio slots
+[22:49:11] [main/INFO] [to.th.cu.Curios/]: Loaded 1 curio entities
+[22:49:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.1
+[22:49:11] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[22:49:11] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[22:49:11] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[22:49:11] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on 127.0.0.1:0
+[22:49:11] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using default channel type
+[22:49:12] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:49:12] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[22:49:12] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:49:12] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file .\featureopt-world\serverconfig\curios-server.toml is not correct. Correcting
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key keepCurios was corrected from null to its default, DEFAULT. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key menu was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key menu.enableLegacyMenu was corrected from null to its default, false. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key menu.experimental was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key menu.experimental.minimumColumns was corrected from null to its default, 1. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key menu.experimental.maxSlotsPerPage was corrected from null to its default, 48. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Configuration file .\featureopt-world\serverconfig\forge-server.toml is not correct. Correcting
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBaseSummonChance was corrected from null to its default, 0.1. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.zombieBabyChance was corrected from null to its default, 0.05. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, forge:default_handler. 
+[22:49:12] [Server thread/WARN] [ne.mi.co.ForgeConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[22:49:12] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "featureopt-world"
+[22:49:12] [Server thread/INFO] [mixin/]: Mixing MixinPhantomSpawner from enigmaticlegacy.mixins.json into net.minecraft.world.level.levelgen.PhantomSpawner
+[22:49:12] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[22:49:13] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[22:49:13] [Worker-Main-1/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[22:49:13] [Worker-Main-4/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 4%
+[22:49:14] [Worker-Main-10/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 34%
+[22:49:14] [Worker-Main-15/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 87%
+[22:49:15] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 2075 ms
+[22:49:15] [Server thread/INFO] [minecraft/DedicatedServer]: Done (2.895s)! For help, type "help"
+[22:49:15] [Server thread/INFO] [ne.mi.se.pe.PermissionAPI/]: Successfully initialized permission handler forge:default_handler
+[22:49:15] [Server thread/INFO] [enigmaticenhance/]: [����������ǿ] Curios ��λ�Լ�ͨ��: head/hands ����, ��Ҳ�λ [head, spellstone, hands, charm, ring, scroll, back]
+[22:49:15] [Server thread/INFO] [enigmaticenhance/]: [���HUD] ͬ�� 2 ��:enigmaticaddons:artificial_flower|baghud.effect.artificial_flower.attr|minecraft:generic.max_health|true|+30.00|addition;enigmaticaddons:artificial_flower|baghud.effect.artificial_flower.attr|minecraft:generic.movement_speed|true|+10%|multiply_base;
+[22:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: commands.stop.stopping
+[FeatureOpt] PASS blacklist normalization and invalid IDs
+[FeatureOpt] PASS unchanged blacklist reuses snapshot
+[FeatureOpt] PASS blacklist is immutable
+[FeatureOpt] PASS in-place config edit detected
+[FeatureOpt] PASS replacement config clears blacklist
+[FeatureOpt] PASS omni attribute registered
+[FeatureOpt] PASS multiplayer omni update feature_opt_a
+[FeatureOpt] PASS multiplayer omni update feature_opt_b
+[FeatureOpt] PASS blacklist removes existing modifier feature_opt_a
+[FeatureOpt] PASS blacklist removes existing modifier feature_opt_b
+[FeatureOpt] PASS removing blacklist restores modifier
+[FeatureOpt] PASS disable cleans old modifier
+[FeatureOpt] PASS attach off cleans old modifier
+[FeatureOpt] PASS smelting product membership
+[FeatureOpt] PASS smelting snapshot reused
+[FeatureOpt] PASS recipe reload invalidates same manager
+[FeatureOpt] PASS new recipe manager invalidates cache
+[FeatureOpt] PASS actual world smelting outputs still classified
+[FeatureOpt] PASS HUD stack path matches record formatting
+[FeatureOpt] PASS HUD empty stack handled
+[FeatureOpt] RESULT passed=20 failed=0
+[22:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: commands.stop.stopping
+[22:49:16] [Server thread/INFO] [patchouli/]: Sending reload packet to clients
+[22:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[22:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[22:49:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[22:49:17] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[featureopt-world]'/minecraft:overworld
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[featureopt-world]'/minecraft:the_end
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[featureopt-world]'/minecraft:the_nether
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (featureopt-world): All chunks are saved
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:49:18] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved

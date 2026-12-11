@@ -569,6 +569,9 @@ public final class EarthAmuletHandler {
         Player player = event.player;
         try {
             ItemStack amulet = EarthAmuletData.equippedAmulet(player);
+            if (amulet.isEmpty()) {
+                applyPermanentHealthBonus(player, 0.0D);
+            }
             boolean dragon = !amulet.isEmpty() && EarthAmuletData.hasHead(amulet, EarthAmuletData.HEAD_DRAGON);
             if (dragon) {
                 // 1.2.12b:不再只依赖 Curios 的 curioTick —— 每 tick 兜底授予(幂等),
@@ -686,9 +689,7 @@ public final class EarthAmuletHandler {
             // 忽略
         }
     }
-    /** 2.11.7e:把"生命提升"折算成常驻属性加成(只在该值变化时改一次,不反复重算)。 */
-    private static final java.util.Map<java.util.UUID, Double> APPLIED_HEALTH_BONUS =
-        new java.util.concurrent.ConcurrentHashMap<>();
+    /** 用实体实际属性判定是否需要更新,不跨死亡/重生缓存 UUID 状态。 */
 
     /**
      * 4.6.0(内存/CPU):生命提升修饰符的固定 UUID,**算一次**。
@@ -703,36 +704,40 @@ public final class EarthAmuletHandler {
         java.util.UUID.nameUUIDFromBytes("enigmaticenhance:amulet_health_boost"
             .getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
-    private static void applyPermanentHealthBonus(Player player, double bonus) {
+    static void applyPermanentHealthBonus(Player player, double bonus) {
+        if (player == null || player.level().isClientSide) {
+            return;
+        }
         try {
             var inst = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
             if (inst == null) {
                 return;
             }
-            java.util.UUID id = HEALTH_BOOST_MODIFIER_ID;
-            Double applied = APPLIED_HEALTH_BONUS.get(player.getUUID());
-            if (applied != null && Math.abs(applied - bonus) < 1.0E-4D) {
-                return;   // 值没变,什么都不做
-            }
-            APPLIED_HEALTH_BONUS.put(player.getUUID(), bonus);
-            for (net.minecraft.world.entity.ai.attributes.AttributeModifier mod :
-                new java.util.ArrayList<>(inst.getModifiers())) {
-                if (mod.getId().equals(id)) {
-                    inst.removeModifier(mod.getId());
+            var id = HEALTH_BOOST_MODIFIER_ID;
+            var existing = inst.getModifier(id);
+            if (bonus <= 0.0D) {
+                if (existing != null) {
+                    inst.removeModifier(id);
                 }
+                return;
             }
-            if (bonus > 0.0D) {
-                float before = player.getHealth();
-                inst.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    id, "enigmaticenhance:amulet_health_boost", bonus,
-                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
-                if (player.getHealth() < before) {
-                    player.setHealth(Math.min(before, player.getMaxHealth()));
-                }
+            if (existing != null && existing.getAmount() == bonus
+                && existing.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) {
+                return;
+            }
+            if (existing != null) {
+                inst.removeModifier(id);
+            }
+            float before = player.getHealth();
+            inst.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                id, "enigmaticenhance:amulet_health_boost", bonus,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
+            if (player.getHealth() < before) {
+                player.setHealth(Math.min(before, player.getMaxHealth()));
             }
         }
         catch (RuntimeException | LinkageError ignored) {
-            // 忽略
+            // Preserve compatibility with attribute implementations supplied by other mods.
         }
     }
 }

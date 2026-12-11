@@ -109,8 +109,8 @@ public final class CalamityOriginHandler {
             DebugLog.info("[Calamity] 受伤:{} 类型={} 是龙息={}", entity.getName().getString(), source.getMsgId(), isBreath);
             if (isBreath
                 && !wearingChalice(entity)) {   // 佩戴恶魔血杯 → 该效果无效
-                // 1.5.8:直接写效果表,绕过"免疫负面效果"类护甲/图腾
-                entity.getActiveEffectsMap().put(effect,
+                // 保留免疫绕过,同时运行原版效果同步与属性回调。
+                ModEffectGuard.forceApply(entity,
                     new MobEffectInstance(effect, Integer.MAX_VALUE, 0, false, false, true));
             }
         }
@@ -156,7 +156,8 @@ public final class CalamityOriginHandler {
                     if (entity.getHealth() > target + 0.01F) {
                         forceWriteHealth(entity, target);
                     }
-                    if (entity.getHealth() <= 0.0F) {
+                    // 4.18.3: 血量被写到 0 时必须真的走 die(),否则不会派发死亡/掉落事件
+                    if ((target <= 0.0F || entity.getHealth() <= 0.0F) && before > 0.0F) {
                         entity.die(entity.damageSources().magic());
                     }
                 }

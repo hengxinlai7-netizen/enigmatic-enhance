@@ -24,6 +24,9 @@
 		enabled = true
 		#是否让它对玩家生效。默认开启。
 		attachToPlayers = true
+		#属性黑名单：列出属性注册名后，全属性不会影响这些属性。支持其他模组属性，例如 minecraft:generic.max_health。
+		#修改后在线玩家会在下一次同步时更新。
+		attributeBlacklist = []
 
 	#救赎之戒:让它不会损坏、可与七咒之戒同戴。
 	[enigmaticenhance.ring]

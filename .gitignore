@@ -20,3 +20,6 @@ hs_err_pid*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 隔离自检服运行目录(世界/日志/配置,非交付物)
+verification/runtime-*/

@@ -332,7 +332,17 @@ return out;
     }
 
     public static boolean hasHead(ItemStack stack, String headId) {
-        return heads(stack).contains(headId);
+        CompoundTag tag = stack == null || stack.isEmpty() ? null : stack.getTag();
+        if (tag == null || headId == null || headId.isEmpty()) {
+            return false;
+        }
+        ListTag list = tag.getList(TAG_HEADS, Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            if (headId.equals(list.getString(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

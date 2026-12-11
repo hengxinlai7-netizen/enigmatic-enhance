@@ -1,19 +1,27 @@
 package com.hengx.enigmaticenhance;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 /**
  * 【自动熔炼】的全部核心判定与"熔什么"的唯一实现(对应奇妙附魔的 {@code AutoSmeltHandler#smeltOne})。
@@ -24,7 +32,11 @@ import net.minecraft.world.level.Level;
  * 经验:与奇妙附魔口径一致 —— <b>不额外发放熔炼经验</b>,也完全不碰原版挖掘经验
  * (挖掘经验由 {@code BlockState#spawnAfterBreak} 另外掉落,本模组只替换物品堆,不经过那个路径)。
  */
+@Mod.EventBusSubscriber(modid = EnigmaticEnhance.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class AutoSmeltHandler {
+
+    private record SmeltingProducts(RecipeManager manager, Set<Item> items) {}
+    private static volatile SmeltingProducts smeltingProducts;
 
     private AutoSmeltHandler() {}
 
@@ -138,17 +150,49 @@ public final class AutoSmeltHandler {
             return false;
         }
         try {
-            for (SmeltingRecipe recipe : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
-                ItemStack result = recipe.getResultItem(level.registryAccess());
-                if (!result.isEmpty() && result.getItem() == stack.getItem()) {
-                    return true;
-                }
-            }
+            return smeltingProducts(level.getRecipeManager(), level.registryAccess()).contains(stack.getItem());
         }
         catch (Throwable t) {
             return false;
         }
-        return false;
+    }
+
+    private static Set<Item> smeltingProducts(RecipeManager manager,
+                                               net.minecraft.core.RegistryAccess registryAccess) {
+        SmeltingProducts snapshot = smeltingProducts;
+        if (snapshot != null && snapshot.manager() == manager) {
+            return snapshot.items();
+        }
+        synchronized (AutoSmeltHandler.class) {
+            snapshot = smeltingProducts;
+            if (snapshot == null || snapshot.manager() != manager) {
+                Set<Item> products = new HashSet<>();
+                try {
+                    for (SmeltingRecipe recipe : manager.getAllRecipesFor(RecipeType.SMELTING)) {
+                        ItemStack result = recipe.getResultItem(registryAccess);
+                        if (!result.isEmpty()) {
+                            products.add(result.getItem());
+                        }
+                    }
+                }
+                catch (Throwable t) {
+                    return Set.of();
+                }
+                snapshot = new SmeltingProducts(manager, Set.copyOf(products));
+                smeltingProducts = snapshot;
+            }
+        }
+        return snapshot.items();
+    }
+
+    @SubscribeEvent
+    public static void onRecipeReload(AddReloadListenerEvent event) {
+        smeltingProducts = null;
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        smeltingProducts = null;
     }
 
     /**

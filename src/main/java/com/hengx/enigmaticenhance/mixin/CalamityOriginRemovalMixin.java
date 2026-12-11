@@ -17,7 +17,8 @@ public class CalamityOriginRemovalMixin {
     @Inject(method = "m_21195_", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void enigmaticenhance$blockRemoval(MobEffect effect, CallbackInfoReturnable<Boolean> cir) {
         try {
-            if (com.hengx.enigmaticenhance.CalamityOriginHandler.ALLOW_REMOVE.get().booleanValue()) {
+            if (com.hengx.enigmaticenhance.CalamityOriginHandler.ALLOW_REMOVE.get().booleanValue()
+                || com.hengx.enigmaticenhance.ModEffectGuard.ALLOW_REMOVE.get().booleanValue()) {
                 return;
             }
             if (effect != null && ModEffects.CALAMITY_ORIGIN.isPresent()

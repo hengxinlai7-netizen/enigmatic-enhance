@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -238,8 +240,40 @@ public final class BookEffects {
 
     // ------------------------------------------------------------------ 配置读取(缺模组/缺字段安全返回默认值)
 
-    private static final Map<String, Object> PARAM_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Object> PARAM_CACHE = new ConcurrentHashMap<>();
     private static final Object MISSING = new Object();
+
+    /** 只缓存 public 无参方法的查找结果;空 Optional 记住缺方法,不缓存调用返回的配置值。 */
+    private static final ClassValue<Map<String, Optional<Method>>> NO_ARG_METHODS = new ClassValue<>() {
+        @Override
+        protected Map<String, Optional<Method>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
+    /** 缓存 Field 元数据,每次仍从当前配置对象读取字段,兼容字段对象被替换。 */
+    private static final ClassValue<Map<String, Optional<Field>>> GOETIC_FIELDS = new ClassValue<>() {
+        @Override
+        protected Map<String, Optional<Field>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
+    private static Object invokePublicNoArg(Object target, String name) throws ReflectiveOperationException {
+        if (target == null) {
+            return null;
+        }
+        Class<?> type = target.getClass();
+        Optional<Method> method = NO_ARG_METHODS.get(type).computeIfAbsent(name, key -> {
+            try {
+                return Optional.of(type.getMethod(key));
+            }
+            catch (NoSuchMethodException | SecurityException ignored) {
+                return Optional.empty();
+            }
+        });
+        return method.isPresent() ? method.get().invoke(target) : null;
+    }
 
     /** 取 {@code <owner>.<field>} 这个静态配置参数对象(缓存,取不到记 MISSING)。 */
     private static Object param(String owner, String field) {
@@ -267,8 +301,7 @@ public final class BookEffects {
             return fallback;
         }
         try {
-            Method getValue = parameter.getClass().getMethod("getValue");
-            Object value = getValue.invoke(parameter);
+            Object value = invokePublicNoArg(parameter, "getValue");
             return value instanceof Number n ? n.intValue() : fallback;
         }
         catch (Throwable ignored) {
@@ -283,8 +316,8 @@ public final class BookEffects {
             return fallback;
         }
         try {
-            Object perhaps = parameter.getClass().getMethod("getValue").invoke(parameter);
-            Object percent = perhaps.getClass().getMethod("asPercentage").invoke(perhaps);
+            Object perhaps = invokePublicNoArg(parameter, "getValue");
+            Object percent = invokePublicNoArg(perhaps, "asPercentage");
             return percent instanceof Number n ? n.intValue() : fallback;
         }
         catch (Throwable ignored) {
@@ -298,7 +331,7 @@ public final class BookEffects {
         double value = fallback;
         if (parameter != null) {
             try {
-                Object raw = parameter.getClass().getMethod("getValue").invoke(parameter);
+                Object raw = invokePublicNoArg(parameter, "getValue");
                 if (raw instanceof Number n) {
                     value = n.doubleValue();
                 }
@@ -317,7 +350,7 @@ public final class BookEffects {
             return fallback;
         }
         try {
-            Object raw = spec.getClass().getMethod("get").invoke(spec);
+            Object raw = invokePublicNoArg(spec, "get");
             return raw instanceof Number n ? n.doubleValue() : fallback;
         }
         catch (Throwable ignored) {
@@ -331,7 +364,7 @@ public final class BookEffects {
             return fallback;
         }
         try {
-            Object raw = spec.getClass().getMethod("get").invoke(spec);
+            Object raw = invokePublicNoArg(spec, "get");
             return raw instanceof Number n ? n.intValue() : fallback;
         }
         catch (Throwable ignored) {
@@ -356,7 +389,15 @@ public final class BookEffects {
             return null;
         }
         try {
-            return goeticBooks.getClass().getField(field).get(goeticBooks);
+            Field reflectedField = GOETIC_FIELDS.get(goeticBooks.getClass()).computeIfAbsent(field, key -> {
+                try {
+                    return Optional.of(goeticBooks.getClass().getField(key));
+                }
+                catch (NoSuchFieldException | SecurityException ignored) {
+                    return Optional.empty();
+                }
+            }).orElse(null);
+            return reflectedField == null ? null : reflectedField.get(goeticBooks);
         }
         catch (Throwable ignored) {
             return null;

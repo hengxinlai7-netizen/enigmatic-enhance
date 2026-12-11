@@ -19,6 +19,9 @@ public class BloodCalamityMixin {
     @Inject(method = "m_5634_", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void enigmaticenhance$blockHeal(float amount, CallbackInfo ci) {
         try {
+            if (!com.hengx.enigmaticenhance.RingConfig.bloodCalamityEnabled()) {
+                return;
+            }
             net.minecraft.world.effect.MobEffect effect = ModEffects.bloodCalamityOrNull();
             if (effect == null) {
                 return;

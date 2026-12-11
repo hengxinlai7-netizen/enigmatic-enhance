@@ -33,23 +33,23 @@ public final class CreativeTabContents {
     /** 目标标签页:工具与实用物品。 */
     private static final ResourceKey<CreativeModeTab> TARGET_TAB = CreativeModeTabs.TOOLS_AND_UTILITIES;
 
-    /** 把本模组的三个效果做成 药水/喷溅/滞留 放进创造栏。 */
-    private static void addPotions(java.util.List<Item> items) {
-        if (ModPotions.MIRROR_SHATTER.isPresent()) {
-            addPotionItems(items);
+    /** 每个已注册自定义药水各提供普通、喷溅与滞留形态。 */
+    static List<ItemStack> potionStacks() {
+        List<ItemStack> stacks = new ArrayList<>(9);
+        for (var entry : ModPotions.POTIONS.getEntries()) {
+            if (!entry.isPresent()) {
+                continue;
+            }
+            for (Item item : List.of(net.minecraft.world.item.Items.POTION,
+                net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.Items.LINGERING_POTION)) {
+                var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+                if (ItemConfig.hideDisabledFromTab() && id != null && ItemConfig.isItemDisabled(id.toString())) {
+                    continue;
+                }
+                stacks.add(net.minecraft.world.item.alchemy.PotionUtils.setPotion(new ItemStack(item), entry.get()));
+            }
         }
-        if (ModPotions.BLOOD_CALAMITY.isPresent()) {
-            addPotionItems(items);
-        }
-        if (ModPotions.MERCURY_SERPENT.isPresent()) {
-            addPotionItems(items);
-        }
-    }
-
-    private static void addPotionItems(java.util.List<Item> items) {
-        items.add(net.minecraft.world.item.Items.POTION);
-        items.add(net.minecraft.world.item.Items.SPLASH_POTION);
-        items.add(net.minecraft.world.item.Items.LINGERING_POTION);
+        return stacks;
     }
     private CreativeTabContents() {}
 
@@ -130,8 +130,6 @@ public final class CreativeTabContents {
         if (gluttony != null) {
             items.add(gluttony);
         }
-        // 1.3.4:自定义效果药水(普通/喷溅/滞留)都放进创造栏
-        addPotions(items);
         if (bottle != null) {
             items.add(bottle);
         }
@@ -175,6 +173,9 @@ public final class CreativeTabContents {
     static void addTo(CreativeModeTab.Output output) {
         for (Item item : items()) {
             output.accept(new ItemStack(item), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        }
+        for (ItemStack potion : potionStacks()) {
+            output.accept(potion, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
         // 2.9.0:「执行之手」—— 附魔书形式
         // 4.14.0: 已从"未完成名单"移出, 常驻创造栏(正常获取走后期配方)

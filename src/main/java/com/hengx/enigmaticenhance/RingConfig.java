@@ -1,6 +1,9 @@
 package com.hengx.enigmaticenhance;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -67,6 +70,11 @@ public final class RingConfig {
     /** 4.18.2: 阻止别家「全属性」修饰符挂到属性上,避免互叠。 */
     public static final ForgeConfigSpec.BooleanValue OMNI_BLOCK_FOREIGN;
     public static final ForgeConfigSpec.BooleanValue OMNI_ATTACH_TO_PLAYERS;
+    /** 以 Forge 属性注册名配置不受全属性影响的属性。 */
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> OMNI_ATTRIBUTE_BLACKLIST;
+    private record OmniBlacklistSnapshot(List<? extends String> source, Set<String> normalized) {}
+    private static volatile OmniBlacklistSnapshot omniBlacklistSnapshot;
+
     public static final ForgeConfigSpec.DoubleValue RING_OMNI_BONUS;
     public static final ForgeConfigSpec.BooleanValue RING_UNBREAKABLE;
     public static final ForgeConfigSpec.BooleanValue RING_FREEZE_BETRAYAL;
@@ -237,6 +245,9 @@ public final class RingConfig {
         .define("omniBlockForeign", true);
         OMNI_ATTACH_TO_PLAYERS = builder.comment("是否让它对玩家生效。默认开启。")
             .define("attachToPlayers", true);
+        OMNI_ATTRIBUTE_BLACKLIST = builder
+            .comment("属性黑名单：列出属性注册名后，全属性不会影响这些属性。支持其他模组属性，例如 minecraft:generic.max_health。修改后在线玩家会在下一次同步时更新。")
+            .defineList("attributeBlacklist", List.of(), entry -> entry instanceof String);
         builder.pop();
 
         builder.comment("与「神秘遗物扩展」(enigmaticaddons)的兼容修复。").push("compat");
@@ -668,8 +679,37 @@ public final class RingConfig {
         }
     }
 
+    public static Set<String> omniAttributeBlacklist() {
+        List<? extends String> source = OMNI_ATTRIBUTE_BLACKLIST.get();
+        OmniBlacklistSnapshot snapshot = omniBlacklistSnapshot;
+        if (snapshot == null || !snapshot.source().equals(source)) {
+            synchronized (RingConfig.class) {
+                snapshot = omniBlacklistSnapshot;
+                if (snapshot == null || !snapshot.source().equals(source)) {
+                    Set<String> normalized = new LinkedHashSet<>();
+                    for (String entry : source) {
+                        if (entry == null || entry.isBlank()) {
+                            continue;
+                        }
+                        ResourceLocation id = ResourceLocation.tryParse(entry.trim().toLowerCase(Locale.ROOT));
+                        if (id != null) {
+                            normalized.add(id.toString());
+                        }
+                    }
+                    snapshot = new OmniBlacklistSnapshot(List.copyOf(source), Set.copyOf(normalized));
+                    omniBlacklistSnapshot = snapshot;
+                }
+            }
+        }
+        return snapshot.normalized();
+    }
+
     public static boolean omniEnabled() {
         return OMNI_ENABLED.get();
+    }
+
+    public static boolean omniAttachToPlayers() {
+        return OMNI_ATTACH_TO_PLAYERS.get();
     }
 
     public static double ringOmniBonus() {

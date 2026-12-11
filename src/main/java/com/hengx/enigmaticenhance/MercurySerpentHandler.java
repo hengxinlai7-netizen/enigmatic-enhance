@@ -1,8 +1,6 @@
 package com.hengx.enigmaticenhance;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,20 +62,7 @@ public final class MercurySerpentHandler {
             return;
         }
         MobEffectInstance instance = new MobEffectInstance(effect, duration, amplifier, false, false, true);
-        entity.getActiveEffectsMap().put(effect, instance);
-        syncToClient(entity, instance);
-    }
-
-    /** 4.11.0:服务端补回效果后把 HUD 同步给玩家(否则客户端看不到那个 buff)。 */
-    private static void syncToClient(LivingEntity entity, MobEffectInstance instance) {
-        if (entity instanceof ServerPlayer player) {
-            try {
-                player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), instance));
-            }
-            catch (RuntimeException | LinkageError ignored) {
-                // 同步失败不影响服务端逻辑
-            }
-        }
+        ModEffectGuard.forceApply(entity, instance);
     }
 
     /**
@@ -96,15 +81,13 @@ public final class MercurySerpentHandler {
 
     /** 内部强制移除(次数耗尽时用)。 */
     public static void forceRemove(LivingEntity entity, MobEffect effect) {
+        boolean previous = ALLOW_REMOVE.get();
         ALLOW_REMOVE.set(Boolean.TRUE);
-        ModEffectGuard.ALLOW_REMOVE.set(Boolean.TRUE);
         try {
-            entity.removeEffect(effect);
-            entity.getActiveEffectsMap().remove(effect);
+            ModEffectGuard.removeEffect(entity, effect);
         }
         finally {
-            ALLOW_REMOVE.set(Boolean.FALSE);
-            ModEffectGuard.ALLOW_REMOVE.set(Boolean.FALSE);
+            ALLOW_REMOVE.set(previous);
         }
     }
 
@@ -153,22 +136,25 @@ public final class MercurySerpentHandler {
             if (!RingConfig.mercurySerpentEnabled()) {
                 return;
             }
-            // 4.11.0:层数还在但 buff 不在 → 每次补回(石英花的 DENY 挡不住 forceApply)
-            if (charges(entity) > 0 && !has(entity)) {
-                MobEffect effect = effect();
-                if (effect != null) {
-                    // 补回时用 0 级:次数记在 mercury_triggers_left,不再靠等级表达
-                    forceApply(entity, effect, REFILL_DURATION, 0);
-                }
+            MobEffect effect = effect();
+            if (effect == null) {
+                return;
             }
-            if (!has(entity)) {
+            // 4.11.0:层数还在但 buff 不在 → 每次补回(石英花的 DENY 挡不住 forceApply)
+            MobEffectInstance instance = entity.getEffect(effect);
+            if (charges(entity) > 0 && instance == null) {
+                // 补回时用 0 级:次数记在 mercury_triggers_left,不再靠等级表达
+                forceApply(entity, effect, REFILL_DURATION, 0);
+                instance = entity.getEffect(effect);
+            }
+            if (instance == null) {
                 return;
             }
             // 1.4.8:受保护却处于"死亡中" → 每 10 tick 强制复位(消除死亡动画/抽搐)
             if (protectedFromDeath(entity) && (entity.isDeadOrDying() || entity.getHealth() <= 0.0F)) {
                 resetDyingState(entity);
             }
-            tryTrigger(entity);
+            tryTrigger(entity, effect, instance);
         }
         catch (RuntimeException | LinkageError ignored) {
             // 忽略
@@ -192,14 +178,21 @@ public final class MercurySerpentHandler {
      * 次数用尽时只移除效果,已获得的层数保留。</p>
      */
     public static void tryTrigger(LivingEntity entity) {
+        if (entity == null || entity.level().isClientSide || !RingConfig.mercurySerpentEnabled()) {
+            return;
+        }
         MobEffect effect = effect();
-        if (effect == null || entity == null) {
+        if (effect == null) {
             return;
         }
         MobEffectInstance instance = entity.getEffect(effect);
         if (instance == null) {
             return;
         }
+        tryTrigger(entity, effect, instance);
+    }
+
+    private static void tryTrigger(LivingEntity entity, MobEffect effect, MobEffectInstance instance) {
         float max = entity.getMaxHealth();
         if (max <= 0.0F || entity.getHealth() > max * THRESHOLD) {
             return;

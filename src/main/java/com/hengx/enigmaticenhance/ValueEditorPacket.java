@@ -34,16 +34,24 @@ public final class ValueEditorPacket {
         return new ValueEditorPacket(buf.readVarInt(), buf.readResourceLocation(), buf.readDouble());
     }
 
+    /** 所有编辑指令共用的服务端授权边界,包含 AI 特殊指令。 */
+    static LivingEntity authorizedTarget(ServerPlayer player, int entityId, double bonus) {
+        if (player == null || !Double.isFinite(bonus)
+            || !(player.containerMenu instanceof ValueEditorMenu menu)
+            || menu.targetId() != entityId || !menu.stillValid(player)) {
+            return null;
+        }
+        Entity target = player.level().getEntity(entityId);
+        return target instanceof LivingEntity living ? living : null;
+    }
+
     public static void handle(ValueEditorPacket msg, Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             try {
                 ServerPlayer player = context.getSender();
-                if (player == null) {
-                    return;
-                }
-                Entity target = player.level().getEntity(msg.entityId);
-                if (!(target instanceof LivingEntity living)) {
+                LivingEntity living = authorizedTarget(player, msg.entityId, msg.bonus);
+                if (living == null) {
                     return;
                 }
                 // 哨兵:切换 AI(非玩家生物)
@@ -56,10 +64,6 @@ public final class ValueEditorPacket {
                 }
                 Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(msg.attributeId);
                 if (attribute == null) {
-                    return;
-                }
-                // 只允许改自己,或改"准星所指"的实体(防止作弊改别人)
-                if (living != player && player.distanceToSqr(living) > 64.0D) {
                     return;
                 }
                 ValueEditorUtil.setBonus(living, attribute, msg.bonus);

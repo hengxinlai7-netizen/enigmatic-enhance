@@ -31,9 +31,19 @@ public class ValueEditorItem extends Item {
         return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
+    /** 服务端编辑权限:创造或 OP,配置启用且仍手持编辑器。 */
+    static boolean canUse(Player player) {
+        return player != null && RingConfig.valueEditorEnabled()
+            && (player.isCreative() || player.hasPermissions(2))
+            && (player.getMainHandItem().getItem() instanceof ValueEditorItem
+                || player.getOffhandItem().getItem() instanceof ValueEditorItem);
+    }
+
     /** 打开编辑器(服务端调用)。 */
     public static void open(Player player, LivingEntity target) {
-        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+            || !canUse(player) || target == null || target.level() != player.level()
+            || (target != player && player.distanceToSqr(target) > 64.0D)) {
             return;
         }
         int targetId = target.getId();

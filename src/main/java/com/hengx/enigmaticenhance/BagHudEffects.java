@@ -205,7 +205,7 @@ public final class BagHudEffects {
     private static void collectOne(Player player, String bookId, ItemStack stack, List<Entry> out) {
         switch (bookId) {
             case FLOWER_ID -> out.addAll(artificialFlower(player));
-            case HISTORY_MIST_ID -> out.addAll(historyMist(player));
+            case HISTORY_MIST_ID -> out.addAll(historyMist(stack));
             case SPIRIT_LIGHT_ID -> out.add(new Entry(bookId, "baghud.effect.spirit_light", "", true));
             case STYX_WATER_ID -> out.add(new Entry(bookId, "baghud.effect.styx_water", "", true));
             case WAR_FOG_ID -> out.add(new Entry(bookId, "baghud.effect.war_fog", "", true));
@@ -315,7 +315,12 @@ public final class BagHudEffects {
      */
     public static List<Entry> historyMist(Player player) {
         ItemStack stack = BookBag.findBook(player, HISTORY_MIST_LOCATION);
-        if (stack.isEmpty()) {
+        return historyMist(stack);
+    }
+
+    /** collect 已经枚举袋内物品时直接用当前栈，避免为同一本书再次扫描背包/饰品并反射查询。 */
+    private static List<Entry> historyMist(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
             return List.of(new Entry(HISTORY_MIST_ID, MIST_EMPTY_KEY, "", false));
         }
         Map<ResourceLocation, Double> records = HistoryMistHandler.readRecords(stack);

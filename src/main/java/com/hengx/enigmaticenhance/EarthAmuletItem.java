@@ -56,6 +56,7 @@ public class EarthAmuletItem extends Item implements ICurioItem {
     public void onUnequip(SlotContext slotContext, ItemStack newStack, ItemStack stack) {
         if (slotContext.entity() instanceof Player player) {
             EarthAmuletHandler.revokeFlight(player);
+            EarthAmuletHandler.applyPermanentHealthBonus(player, 0.0D);
         }
     }
 

@@ -188,7 +188,10 @@ public class EnigmaticEnhance {
         // 临时自检(只在 -D 开关下注册;1.1.19 起 selftest=ring 跑旧的书袋 tooltip 自检,其它值跑石英花自检)
         String selftest = System.getProperty("enigmaticenhance.selftest");
         if (selftest != null) {
-            if (selftest.contains("amulet")) {
+            if (selftest.contains("optimization")) {
+                OptimizationSelfTest.register();
+            }
+            else if (selftest.contains("amulet")) {
                 // 1.1.24:【大地护符】配方/NBT/效果的自检(见 EarthAmuletSelfTest)
                 EarthAmuletSelfTest.register();
             }

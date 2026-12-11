@@ -58,6 +58,14 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
     /** 纬线环数(从贴地那圈到顶点)。 */
     private static final int RINGS = 8;
 
+    /** 固定半球顶点:每顶点保存 xyz、RGB 与透明度权重,加载后供每帧复用。 */
+    private static final int DOME_VERTEX_STRIDE = 7;
+    private static final float[] DOME_VERTICES = createDomeVertices();
+
+    /** 固定底环顶点:每顶点保存 xyz。 */
+    private static final int RING_VERTEX_STRIDE = 3;
+    private static final float[] BASE_RING_VERTICES = createBaseRingVertices();
+
     public PureRuneFlashRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
@@ -79,7 +87,6 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
         if (alpha <= 0.01F) {
             return;
         }
-        float radius = (float) PureRuneDamage.RADIUS;
         Matrix4f matrix = poseStack.last().pose();
         Tesselator tessellator = Tesselator.getInstance();
         BufferBuilder buffer = tessellator.getBuilder();
@@ -92,8 +99,8 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
         RenderSystem.depthMask(false);
         RenderSystem.disableDepthTest();
         try {
-            drawDome(buffer, matrix, radius, alpha);
-            drawBaseRing(buffer, matrix, radius, alpha);
+            drawDome(buffer, matrix, alpha);
+            drawBaseRing(buffer, matrix, alpha);
         }
         finally {
             RenderSystem.enableDepthTest();
@@ -105,9 +112,22 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
-    /** 半球壳体:12 段 × 8 圈,相邻两圈之间拼四边形。 */
-    private static void drawDome(BufferBuilder buffer, Matrix4f matrix, float radius, float alpha) {
+    /** 半球壳体:复用类初始化时生成的 12 段 × 8 圈网格。 */
+    private static void drawDome(BufferBuilder buffer, Matrix4f matrix, float alpha) {
         buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < DOME_VERTICES.length; i += DOME_VERTEX_STRIDE) {
+            buffer.vertex(matrix, DOME_VERTICES[i], DOME_VERTICES[i + 1], DOME_VERTICES[i + 2])
+                .color(DOME_VERTICES[i + 3], DOME_VERTICES[i + 4], DOME_VERTICES[i + 5],
+                    alpha * DOME_VERTICES[i + 6])
+                .endVertex();
+        }
+        BufferUploader.drawWithShader(buffer.end());
+    }
+
+    private static float[] createDomeVertices() {
+        float radius = (float) PureRuneDamage.RADIUS;
+        float[] vertices = new float[RINGS * SEGMENTS * 4 * DOME_VERTEX_STRIDE];
+        int index = 0;
         for (int ring = 0; ring < RINGS; ring++) {
             double theta0 = (Math.PI * 0.5D) * ring / RINGS;
             double theta1 = (Math.PI * 0.5D) * (ring + 1) / RINGS;
@@ -115,8 +135,8 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
             float y1 = (float) Math.sin(theta1) * radius;
             float r0 = (float) Math.cos(theta0) * radius;
             float r1 = (float) Math.cos(theta1) * radius;
-            float a0 = alpha * ringAlpha(ring);
-            float a1 = alpha * ringAlpha(ring + 1);
+            float a0 = ringAlpha(ring);
+            float a1 = ringAlpha(ring + 1);
             for (int seg = 0; seg < SEGMENTS; seg++) {
                 double phi0 = Math.PI * 2.0D * seg / SEGMENTS;
                 double phi1 = Math.PI * 2.0D * (seg + 1) / SEGMENTS;
@@ -124,30 +144,61 @@ public class PureRuneFlashRenderer extends EntityRenderer<PureRuneFlash> {
                 float sin0 = (float) Math.sin(phi0);
                 float cos1 = (float) Math.cos(phi1);
                 float sin1 = (float) Math.sin(phi1);
-                buffer.vertex(matrix, cos0 * r0, y0, sin0 * r0).color(0.82F, 0.93F, 1.0F, a0).endVertex();
-                buffer.vertex(matrix, cos1 * r0, y0, sin1 * r0).color(0.82F, 0.93F, 1.0F, a0).endVertex();
-                buffer.vertex(matrix, cos1 * r1, y1, sin1 * r1).color(1.0F, 1.0F, 1.0F, a1).endVertex();
-                buffer.vertex(matrix, cos0 * r1, y1, sin0 * r1).color(1.0F, 1.0F, 1.0F, a1).endVertex();
+                index = putDomeVertex(vertices, index, cos0 * r0, y0, sin0 * r0,
+                    0.82F, 0.93F, 1.0F, a0);
+                index = putDomeVertex(vertices, index, cos1 * r0, y0, sin1 * r0,
+                    0.82F, 0.93F, 1.0F, a0);
+                index = putDomeVertex(vertices, index, cos1 * r1, y1, sin1 * r1,
+                    1.0F, 1.0F, 1.0F, a1);
+                index = putDomeVertex(vertices, index, cos0 * r1, y1, sin0 * r1,
+                    1.0F, 1.0F, 1.0F, a1);
             }
+        }
+        return vertices;
+    }
+
+    private static int putDomeVertex(float[] vertices, int index, float x, float y, float z,
+        float red, float green, float blue, float alphaWeight) {
+        vertices[index++] = x;
+        vertices[index++] = y;
+        vertices[index++] = z;
+        vertices[index++] = red;
+        vertices[index++] = green;
+        vertices[index++] = blue;
+        vertices[index++] = alphaWeight;
+        return index;
+    }
+
+    /** 一圈贴地的亮环,复用预计算坐标并标出精确的半径 3 边界。 */
+    private static void drawBaseRing(BufferBuilder buffer, Matrix4f matrix, float alpha) {
+        buffer.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < BASE_RING_VERTICES.length; i += RING_VERTEX_STRIDE * 2) {
+            buffer.vertex(matrix, BASE_RING_VERTICES[i], BASE_RING_VERTICES[i + 1], BASE_RING_VERTICES[i + 2])
+                .color(1.0F, 1.0F, 1.0F, alpha * 0.55F).endVertex();
+            buffer.vertex(matrix, BASE_RING_VERTICES[i + 3], BASE_RING_VERTICES[i + 4], BASE_RING_VERTICES[i + 5])
+                .color(1.0F, 1.0F, 1.0F, alpha * 0.95F).endVertex();
         }
         BufferUploader.drawWithShader(buffer.end());
     }
 
-    /** 一圈贴地的亮环,标出精确的半径 3 边界。 */
-    private static void drawBaseRing(BufferBuilder buffer, Matrix4f matrix, float radius, float alpha) {
+    private static float[] createBaseRingVertices() {
+        float radius = (float) PureRuneDamage.RADIUS;
         float y = 0.02F;
         float inner = radius * 0.97F;
-        buffer.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        float[] vertices = new float[(SEGMENTS * 8 + 1) * 2 * RING_VERTEX_STRIDE];
+        int index = 0;
         for (int seg = 0; seg <= SEGMENTS * 8; seg++) {
             double phi = Math.PI * 2.0D * seg / (SEGMENTS * 8);
             float cos = (float) Math.cos(phi);
             float sin = (float) Math.sin(phi);
-            buffer.vertex(matrix, cos * inner, y, sin * inner)
-                .color(1.0F, 1.0F, 1.0F, alpha * 0.55F).endVertex();
-            buffer.vertex(matrix, cos * radius, y, sin * radius)
-                .color(1.0F, 1.0F, 1.0F, alpha * 0.95F).endVertex();
+            vertices[index++] = cos * inner;
+            vertices[index++] = y;
+            vertices[index++] = sin * inner;
+            vertices[index++] = cos * radius;
+            vertices[index++] = y;
+            vertices[index++] = sin * radius;
         }
-        BufferUploader.drawWithShader(buffer.end());
+        return vertices;
     }
 
     /** 每一圈的透明度权重:贴地最亮,越往上越淡。 */

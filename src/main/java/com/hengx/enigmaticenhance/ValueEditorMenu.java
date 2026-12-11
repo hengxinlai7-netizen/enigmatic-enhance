@@ -25,6 +25,11 @@ public class ValueEditorMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        if (!ValueEditorItem.canUse(player)) {
+            return false;
+        }
+        net.minecraft.world.entity.Entity target = player.level().getEntity(this.targetId);
+        return target instanceof net.minecraft.world.entity.LivingEntity living
+            && (living == player || player.distanceToSqr(living) <= 64.0D);
     }
 }

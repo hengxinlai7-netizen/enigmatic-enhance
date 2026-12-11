@@ -8,41 +8,8 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 4.8.3:「执行之手」专属伤害类型 {@code enigmaticenhance:execution} 的引擎。
- *
- * <h2>为什么不再走"通用真实伤害"那条老路</h2>
- * <p>2.9.0~4.8.2 的做法是造一个 {@code enigmaticenhance:true_damage} 伤害源,再靠
- * {@code TrueDamageBypassMixin} 把 {@code ForgeHooks.onLivingAttack/Hurt/Damage} 整段跳过。
- * 那套办法有两个硬伤:</p>
- * <ol>
- *   <li><b>它并没有绕过原版减伤。</b>1.20.1 的 {@code DamageType} 只有
- *       {@code message_id / exhaustion / scaling / effects / death_message_type} 五个字段;
- *       旧的 {@code true_damage.json} 里写的 {@code "bypasses_armor": true} 之类<b>根本不是
- *       1.20.1 的字段</b>(DFU 的反序列化会静默忽略未知键),所以护甲、保护附魔、抗性、
- *       盾牌其实一直在照常生效 —— 这就是"强度不够"的根因。1.20.1 的免伤判定全部读
- *       {@code minecraft:tags/damage_type/bypasses_*} <b>标签</b>,见
- *       {@code data/minecraft/tags/damage_type/} 下 7 个文件(护甲 / 盾 / 无敌帧 / 冷却 /
- *       抗性 / 状态效果 / 保护附魔)。</li>
- *   <li><b>跳过整段事件派发是"全局副作用"。</b>别的模组在事件里做的不只是限伤
- *       (受击登记、音效、反伤、连击……),整段跳过会让它们一起失灵。现在只在
- *       <b>兜底补发</b>那一次上临时置位 {@link #forced()},作用域是"这一脚",不是全局。</li>
- * </ol>
- *
- * <h2>这一脚怎么打出去</h2>
- * <ol>
- *   <li>用 {@code execution} 伤害类型造 {@link DamageSource}(带攻击者,所以经验/掉落/
- *       仇恨/死亡信息都是正常归属);</li>
- *   <li>{@code target.invulnerableTime = 0} 后调原版 {@code hurt()} —— 死亡、掉落、音效、
- *       受击登记全部照常走原版;</li>
- *   <li>事件层双保险在 {@link HandOfExecutionHandler}:HIGHEST 记账、LOWEST 还原被削减的数值、
- *       被 cancel 时只驳回**这一脚**;</li>
- *   <li>万一 LOWEST 之后还有模组把它吃掉({@code hurt()} 返回 false 或进
- *       {@code actuallyHurt} 的数值不足),这里再**跳过事件派发补发差额**一次 —— 保证"全额"。</li>
- * </ol>
- *
- * <p><b>图腾警告</b>:{@code bypasses_invulnerability} 同时会让图腾救助
- * ({@code LivingEntity#checkTotemDeathProtection} 一开头就查这个标签)失效。
- * 这是刻意保留的强度,已在 tooltip 与 debugLog 里写明。</p>
+ * 执行之手伤害结算：保留原始伤害源、差额结算与斩杀。
+ * 所有 hurt 调用均正常派发 Forge 事件，不再通过 Mixin 跳过事件。
  */
 public final class ExecutionDamage {
 
@@ -50,14 +17,6 @@ public final class ExecutionDamage {
     public static final ResourceKey<DamageType> EXECUTION =
         ResourceKey.create(Registries.DAMAGE_TYPE,
             new ResourceLocation(EnigmaticEnhance.MODID, "execution"));
-
-    /**
-     * "这一脚跳过事件派发"的作用域标记(线程内,只在 {@link #forceHurt} 的调用期间为 true)。
-     *
-     * <p>与 valettein 的全局 {@code setCanceled} no-op 完全不同:它只影响我们自己正在发的
-     * <b>补发伤害</b>,别的模组、别的伤害源、同一 tick 的其它事件全都照常。</p>
-     */
-    private static final ThreadLocal<Boolean> FORCED = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /** 正在执行"执行之手结算"的线程标记: 防止同一脚在事件里被自己再次接管。 */
     private static final ThreadLocal<Boolean> APPLYING = ThreadLocal.withInitial(() -> Boolean.FALSE);
@@ -78,13 +37,9 @@ public final class ExecutionDamage {
         }
     }
 
-    /** 当前线程是否处在"补发"阶段(给 {@code ExecutionBypassMixin} 读)。 */
+    /** 当前线程是否正在结算执行之手伤害。 */
     public static boolean applying() {
         return Boolean.TRUE.equals(APPLYING.get());
-    }
-
-    public static boolean forced() {
-        return Boolean.TRUE.equals(FORCED.get());
     }
 
     /**
@@ -225,19 +180,7 @@ public final class ExecutionDamage {
         return Math.max(0.0F, target.getHealth());
     }
 
-    /**
-     * 补发:置位 {@link #FORCED()} 后再打一次 —— 此时
-     * {@code ExecutionBypassMixin} 让 Forge 的三道伤害钩子直接返回原值,任何模组都插不上手。
-     */
-    /**
-     * 4.12.0:斩杀。思路取"樱花炸弹"的最简版 —— 只保留三步：
-     * <ol>
-     *   <li>清无敌帧，{@code setHealth(0)}；</li>
-     *   <li>还活着就用"跳过事件派发"的一脚补一次致死伤害（穿透减伤/限伤）；</li>
-     *   <li>仍然活着就 {@code die()} 兜底。</li>
-     * </ol>
-     * <p>不做批量擦除、不做引用切断 —— 目标死掉就够，掉落/经验照常走原版。</p>
-     */
+    /** 斩杀失败时通过正常 hurt 流程补击，保留其他模组事件。 */
     private static volatile net.minecraft.network.syncher.EntityDataAccessor<Float> HEALTH_ACCESSOR;
 
     /** 直写同步血量(绕过 setHealth 重写/血量托管)。 */
@@ -297,7 +240,6 @@ public final class ExecutionDamage {
     }
 
     private static boolean forceHurt(LivingEntity target, DamageSource src, float amount) {
-        FORCED.set(Boolean.TRUE);
         try {
             target.invulnerableTime = 0;
             return target.hurt(src, amount);
@@ -305,9 +247,6 @@ public final class ExecutionDamage {
         catch (RuntimeException | LinkageError e) {
             DebugLog.warn("[执行之手] 补发失败: {}", e.toString());
             return false;
-        }
-        finally {
-            FORCED.set(Boolean.FALSE);
         }
     }
 }
