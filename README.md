@@ -263,53 +263,80 @@ $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"
 
 ## 更新记录
 
+完整逐版记录见 [CHANGELOG.md](CHANGELOG.md)，各版本产物与自检结论见 [Releases](https://github.com/hengxinlai7-netizen/enigmatic-enhance/releases)。
+
+### 4.18.5
+
+**审计修复**
+
+* 捕鱼复制：停用按鱼漂复制实体的通用监听，额外渔获只按 `ItemFishedEvent` 的真实掉落生成。
+* 堡垒奖励事务化：先快照槽位，全部装得下才提交，否则恢复原状并失败。
+* 地狱之刃：改为拾取前取消重复拾取，不再删除地面实体。
+* Bloodbath 锁血注入：目标改为 `m_21153_(F)V` 并设 `require=1`，缺失时启动即失败。
+* 元素法术按玩家 UUID 隔离，近战/箭矢不再因近期施法被缩放。
+* 水银之蛇：外部重授效果按等级重置次数，内部补显示效果不误重置。
+* 穿墙状态按本地玩家 UUID 隔离，关闭包/死亡/旁观/离开时清理。
+* `ClearEntityPacket` 增加权限与目标一致性校验；Fate Correction 每 20 tick 复查规则。
+
+### 4.18.4
+
+**睡前读物修复 + 全属性清理 + 性能优化**
+
+* 睡前读物不再出现 Patchouli 自动生成的无配方同名条目（`dont_generate_book` + `custom_book_item`）。
+* 关闭全属性总开关或 `attachToPlayers` 时清理已挂修饰符；新增 `attributeBlacklist` 单属性排除。
+* 多人全属性同步改按每玩家 `tickCount` 门控。
+* 自动熔炼产物判定改查表；书袋 HUD 复用已枚举栈；黑名单配置复用不可变快照。
+* 移除执行之手的 `setHealth` / 同步数据 / 事件跳过三个 Mixin，改为下一 tick 兜底纠正。
+
+### 4.18.2
+
+* 新增 `OmniStackGuardMixin`：取消其它模组名字含 `all attribute` / `omni attribute` 的修饰符；配置 `omniBlockForeign` 默认开启。
+* 本模组日志默认静默到 `FATAL`（`-Dhengx.loglevel=INFO` 可临时打开）。
+
+### 4.18.1
+
+* 伤害锁三重防线：`setHealth` 上调拒绝、同步数据上调拒绝、40 tick 复查再压。
+* 掉落物抢跑保护。
+
+### 4.17.0
+
+* 血战沙场之证锁血双模式：`bloodbathLockMode = FIXED | PERCENT`。
+* 执行之手抗封印、金色名称；JEI 与「启示之证」获取途径。
+
+### 4.14.2
+
+* 执行之手重做，移出未完成名单；后期 9 格配方。
+
+### 4.11.1
+
+* 水银之蛇拦下绕过伤害事件的「直调 `setHealth(<=0)` + `die()`」，每次拦截消耗 1 层。
+
 ### 4.11.0
 
 **水银之蛇：次数与 buff 等级解耦**
 
-* 触发时**不再降低 buff 等级**、不再 `forceRemove` 后按等级写回 —— 旧写法在等级降到 -1 时会把效果摘掉，
-  而石英花对同一效果设了 `MobEffectEvent.Applicable → DENY`，导致**buff 再也装不回来**、保护整条失效。
-* 次数改记在 `mercury_triggers_left`（首次按 `amplifier + 1` 初始化），用尽只移除效果、**层数保留可用**。
-* 保护判定改为 `charges > 0`（不再要求带 buff）；buff 丢失时每 tick 自动补回并同步 `ClientboundUpdateMobEffectPacket`。
-* 抵消日志从 `once` 改为每次都打。
+* 触发时不再降低 buff 等级、不再 `forceRemove` 后按等级写回 —— 旧写法在等级降到 -1 时会把效果摘掉，
+  而石英花对同一效果设了 `MobEffectEvent.Applicable → DENY`，导致 buff 再也装不回来、保护整条失效。
+* 次数改记在 `mercury_triggers_left`（首次按 `amplifier + 1` 初始化），用尽只移除效果、层数保留可用。
+* 保护判定改为 `charges > 0`；buff 丢失时每 tick 自动补回并同步。
 
 **执行之手：去掉 7 个逐 Boss 特判**
 
-* 删除 `GoetyNamelessOne / GoetyVizier / GoetyApostle / GoetyMushroomMonstrosity /
-  LegendaryPaladin / LegendaryObliterator / LegendaryCloudGolem` 七个 mixin 及其 mixin 配置条目。
-* 强度统一由 `execution` 的 bypass 标签 + `LivingHurt/LivingDamage` 的「HIGHEST 记账 → LOWEST 还原 → 驳回取消」通用链路承担。
+* 删除 Goety / Legendary 七个 mixin 及配置条目，强度统一由 bypass 标签 + 事件记账链路承担。
 
 **全属性：兼容三种修饰符操作**
 
-* `omni` 基础值为 0，`MULTIPLY_BASE` 系数的结果恒为 0 —— 石英花给的「+12% 全属性」从来没生效。
-* 新增 `OmniAttribute.effectiveBonus(...)`：以 1.0 为基数展平 `ADDITION / MULTIPLY_BASE / MULTIPLY_TOTAL`，返回 `v - 1`。
-* `OmniAttributeApplier` 与 `AttributeInstance#getValue`（新增 `OmniAttributeValueMixin`）都改用它，面板同步可见。
+* `omni` 基础值为 0，`MULTIPLY_BASE` 系数结果恒为 0 —— 石英花的「+12% 全属性」从未生效。
+* 新增 `OmniAttribute.effectiveBonus(...)` 展平 `ADDITION / MULTIPLY_BASE / MULTIPLY_TOTAL`，
+  `OmniAttributeApplier` 与 `AttributeInstance#getValue` 都改用它，面板同步可见。
+
 ### 4.9.0
 
-**书袋效果显示重构**
+**书袋效果显示重构 / 无知诅咒卷轴吸满即停**
 
-* 新增 `BookEffects` 注册表：**22 本书**的效果文本（诡厄遗物 8 + 神秘遗物本体 8 + 扩展 6），
-  lang 键统一为 `baghud.book.<namespace>.<itemid>.lineN`，`collect()` 里不再有散落的 if。
-* 袋内枚举改为**遍历书袋全部槽位**（反射 `AntiqueBagCapability.INVENTORY`）：
-  以前只查白名单，白名单外的书完全不显示；现在袋里有什么就列什么。
-* 未收录 / 判定为无效果的书显示「**仅可存放，无加成**」，不再静默消失
-  （隐藏会让玩家分不清「本来没效果」和「HUD 坏了」）。
-* 效果文本一律从代码 / 运行时配置取值（`HunterGuidebook.*`、`TheBless.invulnerableTime`、
-  `OdeToLiving.*`、`SanguinaryHandbook.DamageMultiplier`、诡厄 `Config.BOOKS.*`），读不到才用默认值。
-* 显示优化：属性名本地化（`goety:spell_potency` → 「法术强度」）、乘法转百分比（`+0.1` → `+10%`）、
-  `≥20 tick` 转秒、排序去重（有效果的在前、无加成的在后）、超 12 条折成「… 还有 N 条（无加成）」。
-
-**无知诅咒卷轴：吸满即停，不再把人吸到 0 级**
-
-* 新增 `CursedXpScrollCapMixin`：`@Redirect` 把每 tick 份额夹到「距上限还剩多少」，
-  并在玩家经验不足一份时把 `getPlayerXP` 退化为 `0` —— 不 drain、不改 `XPStored`，
-  但方法继续执行，**卷轴吸地上经验球的行为保留**。
-* 修复扩展 `curioTick` 里 `else if (getPlayerXP > 0) { drain(全部) }` 分支导致
-  **等级被清空到 0** 的问题。
-* 上限口径 = 存储经验折算的等级 ≥ `ScrollofIgnoranceCurseXPLevelUpperLimit`（默认 1000 级 ≈ 4,339,720 点），
-  与玩家当前等级无关；取回模式 100% 原样，取回到上限以下后下一次 tick 自动恢复吸收。
-* `debugLog=true` 时输出诊断行：`[无知诅咒] stored/cap/limit/portion/playerXp/level/skip`（5 秒节流）。
-* 纯数值部分拆到零 MC 依赖的 `CursedXpMath`，配套 **35 条离线自检全部通过**。
+* 新增 `BookEffects` 注册表，遍历书袋全部槽位；未收录书显示「仅可存放，无加成」。
+* 属性名本地化、乘法转百分比、排序去重、超 12 条折叠。
+* `CursedXpScrollCapMixin`：每 tick 份额夹到「距上限还剩多少」，等级不再被清到 0；配套 35 条离线自检通过。
 
 ## 已知问题
 
