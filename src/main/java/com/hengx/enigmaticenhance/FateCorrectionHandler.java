@@ -54,10 +54,11 @@ public final class FateCorrectionHandler {
     public static void onTick(LivingEvent.LivingTickEvent event) {
         try {
             LivingEntity living = event.getEntity();
-            if (living == null || living.level().isClientSide) {
+            if (living == null || living.level().isClientSide || living.tickCount % 20 != 0) {
                 return;
             }
-            if (living.tickCount % 20 != 0 || !enabled(living.level())) {
+            if (!enabled(living.level())) {
+                clearFateModifiers(living);
                 return;
             }
             apply(living, factor(stage(living.level())));
@@ -143,6 +144,25 @@ public final class FateCorrectionHandler {
         }
         catch (RuntimeException | LinkageError ignored) {
             // 忽略
+        }
+    }
+
+    /** 规则关闭后清除该实体由本功能安装的所有修饰符。 */
+    private static void clearFateModifiers(LivingEntity entity) {
+        try {
+            for (AttributeInstance instance : entity.getAttributes().getSyncableAttributes()) {
+                if (instance == null) {
+                    continue;
+                }
+                for (AttributeModifier modifier : new java.util.ArrayList<>(instance.getModifiers())) {
+                    if (modifier.getName().startsWith("enigmaticenhance:fate")) {
+                        instance.removeModifier(modifier.getId());
+                    }
+                }
+            }
+        }
+        catch (RuntimeException | LinkageError ignored) {
+            // 清理失败不应影响实体 tick。
         }
     }
 

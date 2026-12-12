@@ -398,11 +398,11 @@ public final class EnigmaticNetwork {
                       if (sender == null) {
                           return;
                       }
-                      if (!sender.isCreative() && !sender.hasPermissions(2)) {
+                      if (!ValueEditorItem.canUse(sender) || !(sender.containerMenu instanceof ValueEditorMenu menu)) {
                           return;
                       }
                       net.minecraft.world.entity.Entity target = sender.level().getEntity(msg.entityId);
-                      if (target == null || target == sender) {
+                      if (target == null || target == sender || menu.targetId() != msg.entityId) {
                           return;
                       }
                       if (target.distanceToSqr(sender) > 64.0D) {

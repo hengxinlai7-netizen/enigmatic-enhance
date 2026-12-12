@@ -294,55 +294,14 @@ public final class FishingHaulBottleHandler {
      * 鱼是在浮标位置生成的,所以 4 格内有浮标 ⇒ 钓鱼产物;
      * 手动丢鱼、打怪掉鱼、箱子里翻出来的鱼旁边不会有浮标 ⇒ 不处理。</p>
      */
-    @SubscribeEvent
+    /**
+     * 已停用的旧兜底入口。单凭“附近有鱼漂”无法证明一个鱼类 ItemEntity 来自本次收竿，
+     * 因此不再订阅 EntityJoinLevelEvent，也绝不复制来源不明的鱼类掉落。
+     * 未发出 ItemFishedEvent 的第三方鱼竿不会触发额外渔获。
+     */
+    @Deprecated
     public static void onItemSpawn(EntityJoinLevelEvent event) {
-        if (!RingConfig.fishingHaulEnabled() || spawningCopy) {
-            return;
-        }
-        if (event.getLevel().isClientSide() || event.loadedFromDisk()) {
-            return;
-        }
-        Entity entity = event.getEntity();
-        if (!(entity instanceof ItemEntity item)) {
-            return;
-        }
-        // 先按物品过滤:绝大多数物品不是鱼,连 AABB 查询都不用做
-        ItemStack stack = item.getItem();
-        if (stack.isEmpty() || !stack.is(ItemTags.FISHES)) {
-            return;
-        }
-        if (!(event.getLevel() instanceof ServerLevel level)) {
-            return;
-        }
-        try {
-            Player owner = fishingOwnerNear(level, item);
-            if (owner == null || !spawnChannelActive(owner)) {
-                return;
-            }
-            boolean inBag = inBag(owner);
-            boolean carried = carried(owner, inBag);
-            if (!carried) {
-                return;
-            }
-            double mult = catchMultiplier(owner, inBag, carried);
-            int extra = extraCatches(level.getRandom(), mult);
-            if (extra <= 0) {
-                return;
-            }
-            diagSpawn(owner, stack, carried, inBag, mult, extra);
-            // 不在"实体加入世界"的回调里再塞实体:推到本 tick 末尾执行
-            // 4.8.3:坐标用**玩家**的 —— 鱼实体虽然出现在浮标位置,但浮标随时可能被收回/消失,
-            //        玩家位置一定是有效且"该把渔获给他"的位置。
-            final double x = owner.getX();
-            final double y = owner.getY();
-            final double z = owner.getZ();
-            final ItemStack template = stack.copy();
-            final int count = extra;
-            level.getServer().execute(() -> spawnCopies(level, x, y, z, template, count));
-        }
-        catch (RuntimeException | LinkageError ignored) {
-            // 忽略
-        }
+        // Deliberately no-op: provenance cannot be established safely here.
     }
 
     /**

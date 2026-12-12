@@ -74,11 +74,10 @@ public final class NoClipClientHandler {
 
     /** 服务端包到达时调用(只改开关,并立即应用一次避免第一帧不生效)。 */
     public static void apply(boolean noClip) {
-        com.hengx.enigmaticenhance.NoClipState.clientActive = noClip;
+        setClientState(noClip);
         active = noClip;
-        if (noClip) {
-            everActivated = true;
-        }
+        // 关闭包是明确的服务端状态，不允许旧的“曾开启且正在飞行”状态重新打开穿墙。
+        everActivated = noClip;
         applyNow(noClip);
     }
 
@@ -90,6 +89,10 @@ public final class NoClipClientHandler {
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft == null || minecraft.player == null) {
+            active = false;
+            everActivated = false;
+            engaged = false;
+            com.hengx.enigmaticenhance.NoClipState.setClientActive(null, false);
             return;
         }
         // 2.11.27:旁观模式一律不碰 —— 原版的 noPhysics = isSpectator() 必须原样保留
@@ -98,14 +101,25 @@ public final class NoClipClientHandler {
                 engaged = false;
             }
             active = false;
-            com.hengx.enigmaticenhance.NoClipState.clientActive = false;
+            everActivated = false;
+            setClientState(false);
+            return;
+        }
+        if (minecraft.player.isDeadOrDying()) {
+            active = false;
+            everActivated = false;
+            setClientState(false);
+            if (engaged) {
+                minecraft.player.noPhysics = false;
+                engaged = false;
+            }
             return;
         }
         boolean flying = minecraft.player.getAbilities().flying;
-        // 2.1.1 自恢复:包丢了但玩家还在飞 → 继续穿(服务端那边本来就是允许的)。
+        // 自恢复只在当前有效授权仍存在时生效；apply(false) 会清除此授权标记。
         boolean selfHeal = everActivated && flying;
         boolean want = active || selfHeal;
-        com.hengx.enigmaticenhance.NoClipState.clientActive = want;
+        setClientState(want);
         if (want) {
             if (!minecraft.player.noPhysics) {
                 minecraft.player.noPhysics = true;
@@ -117,6 +131,13 @@ public final class NoClipClientHandler {
             minecraft.player.noPhysics = false;
             engaged = false;
         }
+    }
+
+    private static void setClientState(boolean enabled) {
+        Minecraft minecraft = Minecraft.getInstance();
+        java.util.UUID playerId = minecraft != null && minecraft.player != null
+            ? minecraft.player.getUUID() : null;
+        com.hengx.enigmaticenhance.NoClipState.setClientActive(playerId, enabled);
     }
 
     private static void applyNow(boolean noClip) {

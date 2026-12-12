@@ -1,6 +1,9 @@
 package com.hengx.enigmaticenhance;
 
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -37,33 +40,35 @@ public final class ElementalSpellCastHandler {
     /** 最近一次从 NBT 读到的法术等级。 */
     private static int lastSpellLevel = 1;
 
-    /** 最近一次释放的法术实例(用于按品质取伤害比例)。 */
-    private static Object lastSpell;
+    /** 单个玩家最近一次连携施法数据；禁止在玩家之间共享法术或稀有度。 */
+    private record CastRecord(Object spell, int level, int tick) { }
 
-    /** 1.2.26:本途径施法的"减伤窗口" —— 记录玩家与施法所在 tick。 */
-    private static final java.util.Map<java.util.UUID, Integer> LAST_CAST = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, CastRecord> LAST_CAST = new ConcurrentHashMap<>();
 
     /** 本途径释放的法术只造成原伤害的 20%。 */
     /** 本途径释放的法术伤害 = 原伤害 × 20% × 法术等级(封顶 100%)。 */
-    /** 连携法术伤害比例:按法术**品质**取,普通 20% → 传说 100%。 */
     public static float chainRatio(Object spell) {
-        String rarity = rarityOf(spell);
+        return chainRatio(spell, lastSpellLevel);
+    }
+
+    private static float chainRatio(Object spell, int level) {
+        String rarity = rarityOf(spell, level);
         return switch (rarity) {
             case "LEGENDARY" -> 1.00F;
             case "EPIC" -> 0.80F;
             case "RARE" -> 0.60F;
             case "UNCOMMON" -> 0.40F;
-            default -> 0.20F;   // COMMON / 取不到
+            default -> 0.20F;
         };
     }
 
-    /** 反射读法术品质(SpellRarity 枚举名)。精确查找,不做 getMethods() 批量扫描。 */
-    private static String rarityOf(Object spell) {
+    /** 反射读法术品质(SpellRarity 枚举名)。 */
+    private static String rarityOf(Object spell, int level) {
         if (spell == null) {
             return "COMMON";
         }
         try {
-            Object value = spell.getClass().getMethod("getRarity", int.class).invoke(spell, lastSpellLevel);
+            Object value = spell.getClass().getMethod("getRarity", int.class).invoke(spell, Math.max(1, level));
             if (value != null) {
                 return String.valueOf(value);
             }
@@ -131,12 +136,19 @@ public final class ElementalSpellCastHandler {
             if (!(event.getSource().getEntity() instanceof Player player)) {
                 return;
             }
-            Integer tick = LAST_CAST.get(player.getUUID());
+            CastRecord cast = LAST_CAST.get(player.getUUID());
             // 法术伤害常常延后结算(投射物/连锁),给 40 tick(2 秒)窗口
-            if (tick == null || Math.abs(player.tickCount - tick) > 40) {
+            if (cast == null || Math.abs(player.tickCount - cast.tick()) > 40) {
+                if (cast != null) {
+                    LAST_CAST.remove(player.getUUID(), cast);
+                }
                 return;
             }
-            float ratio = chainRatio(lastSpell);
+            String damageId = event.getSource().getMsgId().toLowerCase(java.util.Locale.ROOT);
+            if (!damageId.contains("spell") && !damageId.contains("magic")) {
+                return;
+            }
+            float ratio = chainRatio(cast.spell(), cast.level());
             event.setAmount(event.getAmount() * ratio);
             // 4.6.2(内存):先问 oncePending() 再拼 key —— 原来每次伤害结算都要拼
             // "ratiox"+ratio 这个 String,而 once() 在记录表满了之后本来就不输出。
@@ -228,7 +240,7 @@ public final class ElementalSpellCastHandler {
 
     public static void castFromClientSwing(net.minecraft.server.level.ServerPlayer player) {
         try {
-            if (player == null) {
+            if (!RingConfig.elementalSpellCastEnabled() || player == null) {
                 return;
             }
             ItemStack stack = player.getMainHandItem();
@@ -483,8 +495,7 @@ public final class ElementalSpellCastHandler {
                 "[ElementalMagic] attemptInitiateCast: {} lv{} source={} result={}",
                 spell, lastSpellLevel, source, result);
             if (Boolean.TRUE.equals(result)) {
-                lastSpell = spell;
-                LAST_CAST.put(player.getUUID(), player.tickCount);
+                LAST_CAST.put(player.getUUID(), new CastRecord(spell, Math.max(1, lastSpellLevel), player.tickCount));
                 drainDoubleMana(player, spell);
             }
             return Boolean.TRUE.equals(result);

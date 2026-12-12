@@ -6,6 +6,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -53,6 +54,9 @@ public final class MercurySerpentHandler {
     /** 内部放行(只有"层数耗尽"时才允许真的移除)。 */
     private static final ThreadLocal<Boolean> ALLOW_REMOVE = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
+    /** 区分逻辑自补效果与外部重新授予的新一轮效果。 */
+    private static final ThreadLocal<Boolean> INTERNAL_APPLY = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
     private MercurySerpentHandler() {
     }
 
@@ -63,6 +67,35 @@ public final class MercurySerpentHandler {
         }
         MobEffectInstance instance = new MobEffectInstance(effect, duration, amplifier, false, false, true);
         ModEffectGuard.forceApply(entity, instance);
+    }
+
+    /** 层数仍在时续回显示效果；不能将其视为新一轮授予而重置剩余次数。 */
+    private static void refillEffect(LivingEntity entity, MobEffect effect, int duration, int amplifier) {
+        boolean previous = INTERNAL_APPLY.get();
+        INTERNAL_APPLY.set(Boolean.TRUE);
+        try {
+            forceApply(entity, effect, duration, amplifier);
+        }
+        finally {
+            INTERNAL_APPLY.set(previous);
+        }
+    }
+
+    /** 外部重新授予水银之蛇时，从效果等级重新开始本轮次数。 */
+    @SubscribeEvent
+    public static void onEffectAdded(MobEffectEvent.Added event) {
+        try {
+            LivingEntity entity = event.getEntity();
+            MobEffectInstance instance = event.getEffectInstance();
+            if (entity == null || entity.level().isClientSide || INTERNAL_APPLY.get()
+                || instance == null || instance.getEffect() != effect()) {
+                return;
+            }
+            entity.getPersistentData().putInt(TAG_TRIGGERS_LEFT, instance.getAmplifier() + 1);
+        }
+        catch (RuntimeException | LinkageError ignored) {
+            // 新增效果的次数初始化不能影响原效果授予流程。
+        }
     }
 
     /**
@@ -144,7 +177,7 @@ public final class MercurySerpentHandler {
             MobEffectInstance instance = entity.getEffect(effect);
             if (charges(entity) > 0 && instance == null) {
                 // 补回时用 0 级:次数记在 mercury_triggers_left,不再靠等级表达
-                forceApply(entity, effect, REFILL_DURATION, 0);
+                refillEffect(entity, effect, REFILL_DURATION, 0);
                 instance = entity.getEffect(effect);
             }
             if (instance == null) {

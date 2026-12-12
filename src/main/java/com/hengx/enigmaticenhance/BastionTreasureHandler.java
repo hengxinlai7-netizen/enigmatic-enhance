@@ -197,11 +197,22 @@ public final class BastionTreasureHandler {
             }
         }
         int added = 0;
+        // 先保存完整快照。insertOne 会直接修改容器；任何一件奖励无法完整容纳时，
+        // 必须恢复所有原槽位，避免“added==0 但容器已被部分写入”或奖励余量丢失。
+        List<ItemStack> before = new ArrayList<>(container.getContainerSize());
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            before.add(container.getItem(i).copy());
+        }
         for (ItemStack stack : drops) {
             ItemStack rest = insertOne(container, stack);
-            if (rest.isEmpty()) {
-                added++;
+            if (!rest.isEmpty()) {
+                for (int i = 0; i < before.size(); i++) {
+                    container.setItem(i, before.get(i).copy());
+                }
+                container.setChanged();
+                return 0;
             }
+            added++;
         }
         container.setChanged();
         return added;

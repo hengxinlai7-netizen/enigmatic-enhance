@@ -21,7 +21,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -342,29 +342,32 @@ public final class HellBladeLootHandler {
      * 才把多出来的那枚移除 —— 绝不会把玩家最后那一枚删掉(4.8.1 的旧逻辑会)。
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onPickup(PlayerEvent.ItemPickupEvent event) {
+    public static void onPickup(EntityItemPickupEvent event) {
         try {
             if (!RingConfig.hellBladeGuaranteed()) {
                 return;
             }
             Player player = event.getEntity();
-            ItemStack stack = event.getStack();
-            if (player == null || stack == null || stack.isEmpty() || !isHellBlade(stack)) {
+            if (player == null || event.getItem() == null) {
+                return;
+            }
+            ItemStack stack = event.getItem().getItem();
+            if (stack.isEmpty() || !isHellBlade(stack)) {
                 return;
             }
             if (!ownsBlade(player)) {
+                // 首枚允许正常拾取，并补齐持久唯一性标记。
                 markLooted(player);
                 return;
             }
-            if (event.getOriginalEntity() != null && !event.getOriginalEntity().level().isClientSide) {
-                event.getOriginalEntity().discard();
-            }
+            // 这是拾取前事件：取消本次加入背包，保留地面实体及其完整数量。
+            event.setCanceled(true);
             DebugLog.once("hellblade:dup:" + player.getUUID(),
-                "[HellBlade] {} 手上已经有一枚刃片,本次拾取的多余一枚已拦截",
+                "[HellBlade] {} 手上已经有一枚刃片,本次重复拾取已拦截",
                 player.getName().getString());
         }
         catch (RuntimeException | LinkageError ignored) {
-            // 纯判定逻辑,失败就放行
+            // 判定失败时不触碰实体或背包。
         }
     }
 

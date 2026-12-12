@@ -31,8 +31,8 @@ public final class NoClipState {
     /** 服务端认定了"该玩家此刻可穿方块"的 UUID。 */
     public static final Set<UUID> serverActive = ConcurrentHashMap.newKeySet();
 
-    /** 客户端:服务端最近一次下发的开关。 */
-    public static volatile boolean clientActive;
+    /** 客户端本地玩家的穿墙状态；逻辑服务端只读取 serverActive。 */
+    public static volatile UUID clientActivePlayer;
 
     private NoClipState() {
     }
@@ -42,7 +42,20 @@ public final class NoClipState {
         if (!(entity instanceof Player player)) {
             return false;
         }
-        return clientActive || serverActive.contains(player.getUUID());
+        if (player.level().isClientSide) {
+            return player.getUUID().equals(clientActivePlayer);
+        }
+        return serverActive.contains(player.getUUID());
+    }
+
+    /** 更新客户端本地玩家状态。false 仅清除匹配的 UUID。 */
+    public static void setClientActive(UUID playerId, boolean active) {
+        if (active && playerId != null) {
+            clientActivePlayer = playerId;
+        }
+        else if (playerId == null || playerId.equals(clientActivePlayer)) {
+            clientActivePlayer = null;
+        }
     }
 
     /**
@@ -56,7 +69,7 @@ public final class NoClipState {
      * @return true 表示"至少有一个实体可能处于穿墙状态,需要继续往下判"
      */
     public static boolean anyActive() {
-        return clientActive || !serverActive.isEmpty();
+        return clientActivePlayer != null || !serverActive.isEmpty();
     }
 
     /**

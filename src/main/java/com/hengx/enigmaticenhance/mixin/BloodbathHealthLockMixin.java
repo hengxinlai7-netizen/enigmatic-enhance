@@ -28,7 +28,7 @@ public class BloodbathHealthLockMixin {
 
     private static final ThreadLocal<Boolean> ALLOW_WRITE = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
-    @Inject(method = "m_21152_", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(method = "m_21153_(F)V", at = @At("HEAD"), cancellable = true, remap = false, require = 1)
     private void enigmaticenhance$lockHealthIncrease(float health, CallbackInfo ci) {
         try {
             if (ALLOW_WRITE.get().booleanValue()) {

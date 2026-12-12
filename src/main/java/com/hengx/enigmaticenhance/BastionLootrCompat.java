@@ -138,14 +138,25 @@ final class BastionLootrCompat {
                 return -1;
             }
             int added = 0;
+            // Lootr 为每名玩家提供独立 Container；同样按完整战利品列表事务提交。
+            // 任一奖励留有余量则恢复该玩家容器快照，调用方不会扣除扭曲之心。
+            List<ItemStack> before = new java.util.ArrayList<>(container.getContainerSize());
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                before.add(container.getItem(i).copy());
+            }
             for (ItemStack stack : drops) {
                 if (stack == null || stack.isEmpty()) {
                     continue;
                 }
                 ItemStack rest = insertInto(container, stack);
-                if (rest.isEmpty()) {
-                    added++;
+                if (!rest.isEmpty()) {
+                    for (int i = 0; i < before.size(); i++) {
+                        container.setItem(i, before.get(i).copy());
+                    }
+                    container.setChanged();
+                    return 0;
                 }
+                added++;
             }
             container.setChanged();
             return added;
