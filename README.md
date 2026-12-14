@@ -265,6 +265,17 @@ $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"
 
 完整逐版记录见 [CHANGELOG.md](CHANGELOG.md)，各版本产物与自检结论见 [Releases](https://github.com/hengxinlai7-netizen/enigmatic-enhance/releases)。
 
+### 4.18.6
+
+**审计整改 + 启示之证注册目录**
+
+* **日志隔离**：只创建/修改 `enigmaticenhance` 专属 Log4j logger，不再可能把根 logger 压到 `FATAL`。
+* **必要事件注册失败显性化**：注册异常直接中止初始化并保留堆栈，不再吞错后静默缺功能。
+* **书袋 HUD 降频**：每名玩家每 10 tick 扫描一次，签名变化才发包，显示延迟最多约半秒。
+* **全属性注册表快照**：属性注册表只枚举一次，后续复用不可变快照。
+* **自检与发布包隔离**：自检入口移入 `SelfTestBootstrap`，发布 JAR 排除 `*SelfTest*`、`test` 包与 `QuietProbe`。
+* **「启示之证」注册目录**：新增双语 40 页目录，覆盖 23 件物品、7 种附魔、5 种效果、3 种药水与 `enigmaticenhance:omni`，每项含注册 ID 与功能说明。
+
 ### 4.18.5
 
 **审计修复**

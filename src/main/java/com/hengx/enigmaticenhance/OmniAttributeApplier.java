@@ -1,5 +1,7 @@
 package com.hengx.enigmaticenhance;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,7 +26,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * 因此面板(神化属性页、L2 面板)、战斗结算、任何读取路径都能看到这个加成。
  * <p>
  * 每隔 {@value #INTERVAL} tick 同步一次:数值变了就换掉那条修饰符,全属性为 0 就摘掉。
- * 只作用于玩家(属性本身也只在玩家身上注册)。
+ * <p>全局属性注册表在首次玩家更新时冻结完成,因此枚举结果只需快照一次;每次同步仍检查玩家实际拥有的属性实例。
  */
 @Mod.EventBusSubscriber(modid = EnigmaticEnhance.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class OmniAttributeApplier {
@@ -32,6 +34,7 @@ public final class OmniAttributeApplier {
     private static final UUID UUID_OMNI = UUID.fromString("1f0c2a44-8a3d-4b1e-9f57-3c6d9a2b7e10");
     private static final String NAME_OMNI = "EnigmaticEnhance Omni Attribute";
     private static final int INTERVAL = 10;
+    private static volatile List<Attribute> ATTRIBUTE_SNAPSHOT;
 
     private OmniAttributeApplier() {}
 
@@ -51,6 +54,28 @@ public final class OmniAttributeApplier {
         return modifier != null && UUID_OMNI.equals(modifier.getId());
     }
 
+    private static List<Attribute> registeredAttributes() {
+        List<Attribute> snapshot = ATTRIBUTE_SNAPSHOT;
+        if (snapshot != null) {
+            return snapshot;
+        }
+        synchronized (OmniAttributeApplier.class) {
+            snapshot = ATTRIBUTE_SNAPSHOT;
+            if (snapshot == null) {
+                List<Attribute> values = new ArrayList<>();
+                for (Attribute attribute : ForgeRegistries.ATTRIBUTES) {
+                    values.add(attribute);
+                }
+                snapshot = List.copyOf(values);
+                ATTRIBUTE_SNAPSHOT = snapshot;
+            }
+        }
+        return snapshot;
+    }
+
+    /**
+     * One player's attribute modifiers are reconciled against the cached, frozen registry snapshot.
+     */
     private static void apply(Player player) {
         Attribute omni = OmniAttribute.getOrNull();
         if (omni == null) {
@@ -60,7 +85,7 @@ public final class OmniAttributeApplier {
             ? OmniAttribute.effectiveBonus(player.getAttribute(omni)) : 0.0D;
         Set<String> blacklist = RingConfig.omniAttributeBlacklist();
 
-        for (Attribute attribute : ForgeRegistries.ATTRIBUTES) {
+        for (Attribute attribute : registeredAttributes()) {
             if (attribute == omni || !player.getAttributes().hasAttribute(attribute)) {
                 continue;
             }

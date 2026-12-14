@@ -6,6 +6,33 @@
 
 ---
 
+## 4.18.6（正式版）
+
+> 产物：[enigmaticenhance-4.18.6.jar](build/libs/enigmaticenhance-4.18.6.jar)
+> SHA-256：`9B2A1CF9F1C4F2CA796FCD88E017DF5BA5DE8145093E1E5AC545C7BF7B0BC92A`
+> 详细报告：[REMEDIATION_4.18.6.md](REMEDIATION_4.18.6.md)
+
+### 修复与优化
+
+- **模组日志隔离**：只创建/修改 `enigmaticenhance` 自己的 Log4j logger，不再可能把根 logger 的级别改成 `FATAL`。
+- **书袋目录扫描降频**：HUD 每名玩家每 10 tick 扫描一次，签名变化时仍只发一次同步包；内容变化显示延迟最多约半秒。
+- **全属性注册表快照**：属性注册表只枚举一次，之后复用不可变快照。
+- **必要事件注册失败显性化**：必要处理器注册异常直接中止初始化并保留堆栈，不再吞错后静默缺功能。
+- **开发自检隔离**：自检启动器与自检类只留在开发编译输出，不进入发布 JAR。
+
+### 启示之证目录
+
+- 在神秘遗物的 Patchouli 指南书「启示之证」新增双语注册目录：23 件物品、7 种附魔、5 种状态效果、3 种药水和全属性；每项包含注册 ID 与功能说明。
+
+### 构建与验证
+
+- Gradle `build`、`compileJava`、`processResources`、`jar`、`reobfJar` 成功；Forge 1.20.1 / 47.2.20，产物使用 Java 17 字节码。
+- 自检类未打入 JAR；归档 CRC、Patchouli JSON 与双语翻译键检查通过。
+- 工程的 `test` 任务为 `NO-SOURCE`，本次未运行游戏内回归。
+- Mixin 注解处理器仍输出项目既有的目标方法映射诊断；构建成功不等同于确认所有 Mixin 在实际客户端/服务端启动时注入成功。
+
+---
+
 ## 4.18.5（正式版）
 
 > 产物：`enigmaticenhance-4.18.5.jar`

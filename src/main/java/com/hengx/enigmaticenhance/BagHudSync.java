@@ -19,16 +19,15 @@ import net.minecraftforge.network.PacketDistributor;
  * 石英花当前随机到的属性更只在服务端({@code ArtificialFlower.PLAYER_ATTRIBUTE_MAP}),客户端同样拿不到。
  * 所以由服务端算好**每条加成**再发给客户端,客户端只负责显示。
  *
- * <h2>只在变化时发</h2>
- * 每 tick 只做:算一份条目列表 → {@link BagHudEffects#signature}(物品 + 效果 + 数值 + 生效状态)→
- * 与上一条已发送的签名比较;**相同就什么都不做**(不发包、不刷新缓存)。内容进出/替换、书袋换手、
- * 登录(缓存为空)都会让签名变化 → 恰好发一次。{@code bagHudEnabled=false} 时连算都不算、也不发包。
- * <p>
- * 1.1.19:石英花属性的"剩余 tick"不进签名(见 {@link BagHudEffects#signature(List)}),所以
- * 属性不变、时长 100s→99s 的 20 tick 内签名恒定 → 一个包都不发;属性本身变化 → 恰好发一次。
+ * <h2>扫描频率</h2>
+ * 服务端只在玩家 tick 的每 {@value #SCAN_INTERVAL_TICKS} tick 扫描一次。内容变化可能最多晚半秒显示,
+ * 但签名变化时仍只发送一次包;这避免了每 tick 反射遍历古旧书袋、分配列表并生成签名。
  */
 @Mod.EventBusSubscriber(modid = EnigmaticEnhance.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BagHudSync {
+
+    /** Scan each player twice per second instead of rebuilding the full entry list every tick. */
+    private static final int SCAN_INTERVAL_TICKS = 10;
 
     /**
      * 每个玩家上一次已同步的签名(只在内存里,重登自然会重发一次)。
@@ -91,7 +90,8 @@ public final class BagHudSync {
      * @return true = 这次内容变了并同步了一次
      */
     public static boolean tickUpdate(ServerPlayer player) {
-        if (player == null || !RingConfig.bagTooltipEnabled()) {
+        if (player == null || !RingConfig.bagTooltipEnabled()
+            || player.tickCount % SCAN_INTERVAL_TICKS != 0) {
             return false;
         }
         return sync(player, BagHudEffects.collect(player));
