@@ -346,7 +346,7 @@ public final class RingConfig {
         builder.comment("战斗无敌帧:受伤后一段时间免疫任何形式的伤害,末尾可放开若干 tick 作为输出窗口。").push("combatInvuln");
         COMBAT_INVULN_ENABLED = builder
             .comment("是否启用战斗无敌帧。默认开启。")
-            .define("combatInvulnEnabled", true);
+            .define("combatInvulnEnabled", false);
         COMBAT_INVULN_TICKS = builder
             .comment("无敌帧持续 tick 数(20 tick = 1 秒)。默认 12。")
             .defineInRange("combatInvulnTicks", 12, 0, 200);

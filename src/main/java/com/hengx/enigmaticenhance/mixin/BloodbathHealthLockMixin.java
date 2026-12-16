@@ -37,6 +37,15 @@ public class BloodbathHealthLockMixin {
             if (!((Object) this instanceof ServerPlayer player)) {
                 return;
             }
+            if (player.getHealth() <= 0.0F) {
+                return;
+            }
+            if (!(health > player.getHealth())) {
+                return;
+            }
+            if (!(health > BloodbathHandler.lockValue())) {
+                return;
+            }
             if (!player.isAlive() || !BloodbathHandler.lockActive(player)) {
                 return;
             }

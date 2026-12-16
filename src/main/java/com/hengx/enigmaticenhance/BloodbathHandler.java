@@ -177,6 +177,9 @@ public final class BloodbathHandler {
         }
         // 真血条只负责显示假血条的值(生命上限由属性决定)
         if (Math.abs(player.getHealth() - fake) > 1.0E-3F) {
+            if (!(player.getHealth() > 0.0F)) {
+                return;
+            }
             player.setHealth(fake);
             healthWrites++;
         }
@@ -216,6 +219,9 @@ public final class BloodbathHandler {
             return;
         }
         if (!player.isAlive() || !lockActive(player)) {
+            return;
+        }
+        if (player.getHealth() <= 0.0F) {
             return;
         }
         event.setAmount(0.0F);

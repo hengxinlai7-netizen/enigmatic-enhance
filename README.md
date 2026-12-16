@@ -265,6 +265,14 @@ $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"
 
 完整逐版记录见 [CHANGELOG.md](CHANGELOG.md)，各版本产物与自检结论见 [Releases](https://github.com/hengxinlai7-netizen/enigmatic-enhance/releases)。
 
+### 4.18.7
+
+**血战死亡状态修复 + 战斗无敌帧默认关闭**
+
+* 血战：真生命 ≤ 0 时不再回写假血；治疗拦截与 `setHealth` Mixin 对已死亡玩家直接放行，不再干预死亡流程。
+* `setHealth` Mixin 仅在写入值高于当前生命且高于锁值时介入。
+* `combatInvulnEnabled` 默认值 `true` → `false`；已有配置文件中的值保持不变。
+
 ### 4.18.6
 
 **审计整改 + 启示之证注册目录**
