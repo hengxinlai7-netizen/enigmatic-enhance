@@ -9,7 +9,8 @@
 ## 4.18.7（正式版）
 
 > 产物：`enigmaticenhance-4.18.7.jar`
-> SHA-256：`C3A5AF5D86E45769A60D8E45924244C26D2BFAD9BE974DDCF5180F1B494DAB16`
+> SHA-256：`768EB50231B0470A42BC1F8ABE74352CA3B9794152CD2DC3A5E0EED0CC3E9892`
+> 注：重新构建版，功能代码与首次发布的 4.18.7 一致（仅 `BloodbathHandler` / `BloodbathHealthLockMixin` 的编译元数据差异）。
 
 ### 血战沙场之证：死亡状态下不再拦截治疗与回写
 
