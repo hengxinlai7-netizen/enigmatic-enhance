@@ -8,20 +8,28 @@
 
 ## 4.18.7（正式版）
 
-> 产物：`enigmaticenhance-4.18.7.jar`
-> SHA-256：`768EB50231B0470A42BC1F8ABE74352CA3B9794152CD2DC3A5E0EED0CC3E9892`
-> 注：重新构建版，功能代码与首次发布的 4.18.7 一致（仅 `BloodbathHandler` / `BloodbathHealthLockMixin` 的编译元数据差异）。
+> 产物：`enigmaticenhance-4.18.7.jar`（976 135 B）
+> SHA-256：`8DE1FFDA2A0D277087616B7A77741ACEDE2C52487C51D991FFCC64EF53F3C15B`
 
-### 血战沙场之证：死亡状态下不再拦截治疗与回写
+### 血战沙场之证：最终伤害扣假血 + 死亡流程可被取消
 
-- tick 同步：真生命 ≤ 0 时跳过回写假血，不再对已进入死亡流程的玩家调用 `setHealth`。
-- 治疗拦截：生命 ≤ 0 时直接放行，不再取消致死后的治疗事件。
-- `setHealth` Mixin：生命 ≤ 0 时直接放行；仅当写入值高于当前生命且高于锁值时才介入，减少对正常写血路径的干预。
+- 假血扣减改在 `LivingDamageEvent` LOWEST（`receiveCanceled = true`）阶段，使用经过护甲、免伤、盾牌和无敌帧处理后的最终伤害；已取消的事件不扣假血。
+- 假血 ≤ 0 时不再立即 `setHealth(0)` + `die()` 并立刻重置假血，改为在玩家 NBT 标记 `bloodbath_pending_death`，由服务端 tick 尝试触发死亡，失败则下一 tick 重试。
+- 自身触发死亡时通过线程内 `DEATH_BYPASS` 绕过 `setHealth` 锁血 Mixin，避免被自身逻辑拦截。
+- 新增 `LivingDeathEvent` LOWEST（`receiveCanceled = true`）处理：
+  - 死亡事件被取消（复活类模组/保命效果）时清除待死标记、重置假血；若玩家仍存活且生命 ≤ 0，恢复为锁值；
+  - 死亡事件正常完成时清除待死标记并重置假血，供重生后使用。
+- tick 同步：真生命 ≤ 0 时跳过回写假血；检测到待死标记时继续尝试死亡。
+- 治疗拦截与 `setHealth` Mixin 对已死亡（生命 ≤ 0）玩家直接放行；`setHealth` Mixin 仅在写入值高于当前生命且高于锁值时介入。
 
 ### 战斗无敌帧默认关闭
 
 - `combatInvulnEnabled` 默认值由 `true` 改为 `false`，新配置默认不启用战斗无敌帧。
 - 已有配置文件中已写入的值保持不变（配置文件优先）。
+
+### 说明
+
+- 本版在上一份 4.18.7（`768EB502…`）基础上更新了 `BloodbathHandler`；`BloodbathHealthLockMixin` 源码逻辑未变。
 
 ---
 

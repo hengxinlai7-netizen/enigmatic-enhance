@@ -5,8 +5,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -39,6 +41,8 @@ public final class BloodbathHandler {
 
     /** 假血条 NBT 键。 */
     private static final String TAG_FAKE = "bloodbath_fake";
+    private static final String TAG_PENDING_DEATH = "bloodbath_pending_death";
+    private static final ThreadLocal<Boolean> DEATH_BYPASS = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /** 锁血允许的最小值(绝不写 0/负数)。 */
     public static final float MIN_LOCK_VALUE = 0.5F;
@@ -171,8 +175,13 @@ public final class BloodbathHandler {
             return;
         }
         float fake = fakeHealth(player);
+        if (player.getPersistentData().getBoolean(TAG_PENDING_DEATH)) {
+            attemptDeath(player);
+            return;
+        }
         if (fake <= 0.0F) {
-            killLocked(player);
+            markPendingDeath(player);
+            attemptDeath(player);
             return;
         }
         // 真血条只负责显示假血条的值(生命上限由属性决定)
@@ -185,26 +194,29 @@ public final class BloodbathHandler {
         }
     }
 
-    /** 外部扣血 → 扣假血条(真血不动)。 */
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
-    public static void onLivingHurt(LivingHurtEvent event) {
+    /** 在最终伤害阶段扣假血，保留前面的护甲、免伤、盾牌和无敌帧处理。 */
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onLivingDamage(LivingDamageEvent event) {
         try {
-            if (!(event.getEntity() instanceof ServerPlayer player)) {
+            if (event.isCanceled() || DEATH_BYPASS.get() || !(event.getEntity() instanceof ServerPlayer player)) {
                 return;
             }
             if (!player.isAlive() || !lockActive(player)) {
                 return;
             }
-            float fake = fakeHealth(player);
             float amount = event.getAmount();
-            event.setAmount(0.0F);
-            event.setCanceled(true);
-            setFakeHealth(player, fake - amount);
-            if (RingConfig.debugLog()) {
-                DebugLog.info("[血战沙场] 假血条:{} {} -> {}", player.getGameProfile().getName(), fake, fake - amount);
+            if (amount <= 0.0F) {
+                return;
             }
-            if (fake - amount <= 0.0F) {
-                killLocked(player);
+            float fake = fakeHealth(player);
+            float next = fake - amount;
+            event.setAmount(0.0F);
+            setFakeHealth(player, next);
+            if (RingConfig.debugLog()) {
+                DebugLog.info("[血战沙场] 最终伤害:{} {} -> {}", player.getGameProfile().getName(), fake, next);
+            }
+            if (next <= 0.0F) {
+                markPendingDeath(player);
             }
         }
         catch (RuntimeException | LinkageError ignored) {
@@ -227,16 +239,46 @@ public final class BloodbathHandler {
         event.setAmount(0.0F);
     }
 
-    private static void killLocked(ServerPlayer player) {
+    private static void markPendingDeath(ServerPlayer player) {
+        player.getPersistentData().putBoolean(TAG_PENDING_DEATH, true);
+    }
+
+    private static void attemptDeath(ServerPlayer player) {
+        if (!player.isAlive()) {
+            return;
+        }
         try {
+            DEATH_BYPASS.set(Boolean.TRUE);
             player.setHealth(0.0F);
             player.die(player.damageSources().genericKill());
-            // 2.9.7:死亡后必须重置假血条,否则复活后 tick 检测到 fake<=0 会立刻再死 —— 无限死亡。
-            resetFakeHealth(player);
         }
         catch (RuntimeException | LinkageError ignored) {
-            // 忽略
+            // 等待下一 tick 重试，避免破坏死亡事件链
         }
+        finally {
+            DEATH_BYPASS.set(Boolean.FALSE);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag tag = player.getPersistentData();
+        if (!tag.getBoolean(TAG_PENDING_DEATH)) {
+            return;
+        }
+        if (event.isCanceled()) {
+            tag.putBoolean(TAG_PENDING_DEATH, false);
+            resetFakeHealth(player);
+            if (player.getHealth() <= 0.0F && player.isAlive()) {
+                player.setHealth(lockValue(player));
+            }
+            return;
+        }
+        tag.putBoolean(TAG_PENDING_DEATH, false);
+        resetFakeHealth(player);
     }
 
     /** 2.9.7:复活时兜底重置假血条。 */

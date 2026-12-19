@@ -267,10 +267,12 @@ $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"
 
 ### 4.18.7
 
-**血战死亡状态修复 + 战斗无敌帧默认关闭**
+**血战：最终伤害扣假血 + 死亡可被取消 + 战斗无敌帧默认关闭**
 
-* 血战：真生命 ≤ 0 时不再回写假血；治疗拦截与 `setHealth` Mixin 对已死亡玩家直接放行，不再干预死亡流程。
-* `setHealth` Mixin 仅在写入值高于当前生命且高于锁值时介入。
+* 假血扣减改到 `LivingDamageEvent` LOWEST，用护甲/免伤/盾牌/无敌帧处理后的最终伤害；已取消事件不扣假血。
+* 假血 ≤ 0 时标记待死并由 tick 触发 `die()`（失败下一 tick 重试），不再立即重置假血；自身触发死亡通过线程内旁路绕过锁血 Mixin。
+* 新增 `LivingDeathEvent` LOWEST 处理：死亡被取消时清待死标记、重置假血并按需恢复锁值；正常死亡则清待死标记并重置假血。
+* 真生命 ≤ 0 时不再回写假血；治疗拦截与 `setHealth` Mixin 对已死亡玩家直接放行。
 * `combatInvulnEnabled` 默认值 `true` → `false`；已有配置文件中的值保持不变。
 
 ### 4.18.6
