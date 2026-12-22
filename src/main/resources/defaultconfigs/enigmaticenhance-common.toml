@@ -74,15 +74,20 @@
 		#是否显示这些说明。默认开启。
 		bagTooltipEnabled = true
 
-	#血战沙场之证:佩戴时把当前生命值锁定(只往下夹,不改它原本的作用)。
+	#血战沙场之证:佩戴时限制实际生命值上限;伤害正常扣血,治疗可恢复到压制上限。
 	[enigmaticenhance.bloodbath]
-		#是否启用锁血。只往下夹、不会把血量写成 0,摘下后立刻恢复。默认开启。
+		#是否启用实际生命值压制。不会使用假血池或伪造死亡。默认开启。
 		bloodbathLockEnabled = true
-		#允许用 Ctrl+左键 逐件开关锁血。默认开启。
+		#允许用 Ctrl+左键 逐件开关压血上限。默认开启。
 		bloodbathAllowToggle = true
-		#锁定到多少点生命值。默认 1,最低 0.5。
+		#压血方式: FIXED = 固定点数; PERCENT = 按最大生命百分比。默认 FIXED。
+		bloodbathLockMode = "FIXED"
+		#固定模式的实际生命上限。默认 1,最低 0.5。
 		#Range: 0.5 ~ 1024.0
 		bloodbathLockValue = 1.0
+		#按当前最大生命计算，25.0 表示 25%。最低 0.5 点，不超过最大生命。调高上限不会自动回血。
+		#Range: 0.1 ~ 100.0
+		bloodbathLockPercent = 1.0
 
 	#七咒之戒:修正第四重咒的伤害削减(不改那三本书本身)。
 	[enigmaticenhance.cursedRing]

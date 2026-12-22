@@ -142,8 +142,13 @@ public final class ItemTooltips {
             }
             case KIND_BERSERK_CHARM -> {
                 if (RingConfig.bloodbathLockEnabled()) {
-                    add(lines, body("add.berserk", healthText(BloodbathHandler.lockValue()),
-                        state(!BloodbathHandler.isLockDisabled(stack))));
+                    boolean percentage = RingConfig.bloodbathLockMode() == RingConfig.BloodbathLockMode.PERCENT;
+                    double limit = percentage ? RingConfig.bloodbathLockPercent() : RingConfig.bloodbathLockValue();
+                    String cap = java.math.BigDecimal.valueOf(limit).stripTrailingZeros().toPlainString();
+                    boolean enabled = !BloodbathHandler.isLockDisabled(stack);
+                    Component status = RingConfig.bloodbathAllowToggle() ? state(enabled)
+                        : body(enabled ? "add.berserk.on" : "add.berserk.off");
+                    add(lines, body(percentage ? "add.berserk.percent" : "add.berserk", cap, status));
                 }
             }
             default -> {

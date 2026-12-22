@@ -6,6 +6,30 @@
 
 ---
 
+## 4.18.8（正式版）
+
+> 产物：`enigmaticenhance-4.18.8.jar`（974 920 B）
+> SHA-256：`86860897F50C4F6EE6D1E795D308D06B69713E0A8BC934635F10D8586424CBC3`
+> 详细报告：[enigmaticenhance-4.18.8-AUDIT.md](enigmaticenhance-4.18.8-AUDIT.md)
+
+### 血战沙场之证：移除假血池，改为实际生命值压制
+
+- 移除 `bloodbath_fake`、`bloodbath_pending_death`、最终伤害转存、待死重试和本模组主动 `die()` 的假血条机制。
+- 伤害走正常结算链；治疗可恢复到当前压制上限；生命值归零交回原版/其它模组的死亡与复活流程。
+- FIXED 与 PERCENT 统一走 `lockValue(player)`；修复原 `setHealth` 注入与 tooltip 只读取固定值、百分比模式实际不一致的问题。
+- 固定值超过玩家最大生命时按实际最大生命封顶；极小百分比仍至少保留 0.5 点（最大生命本身更低时以最大生命为准）。
+- 默认配置模板补齐 `bloodbathLockMode` 与 `bloodbathLockPercent`；中英文 tooltip 分别显示固定点数或最大生命百分比。
+- 登录或重生时清理旧玩家假血标签，保留逐件开关标记；不再监听血战的伤害、治疗和死亡事件。
+- 自检补充 Forge 配置 accessor 路径：FIXED、PERCENT、100% 与固定值超最大生命四项。
+
+### 构建与验证
+
+- Gradle `build` 成功（`compileJava` / `processResources` / `jar` / `reobfJar`）；JAR 503 条目、299 个 `.class`、Java 17 字节码、CRC 无错误、不含自检/测试类。
+- 静态核验 FIXED/PERCENT 计算与默认配置模板；源码中 `BloodbathHandler` 不再订阅伤害/治疗/死亡事件。
+- 工程的 `test` 任务为 `NO-SOURCE`；ForgeGradle 开发服 `newcontent` 自检在离线环境因缺少 `net.minecraftforge:srgutils:0.4.11` 未进入模组加载，**未计为游戏内通过**，需在目标整合包环境实机回归。
+
+---
+
 ## 4.18.7（正式版）
 
 > 产物：`enigmaticenhance-4.18.7.jar`（976 135 B）

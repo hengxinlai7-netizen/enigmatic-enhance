@@ -318,23 +318,23 @@ public final class RingConfig {
         BAG_TOOLTIP_ENABLED = builder.comment("是否显示这些说明。默认开启。")
             .define("bagTooltipEnabled", true);
         builder.pop();
-        builder.comment("血战沙场之证:佩戴时把当前生命值锁定(只往下夹,不改它原本的作用)。")
+        builder.comment("血战沙场之证:佩戴时限制实际生命值上限;伤害正常扣血,治疗可恢复到压制上限。")
             .push("bloodbath");
         BLOODBATH_LOCK_ENABLED = builder
-            .comment("是否启用锁血。只往下夹、不会把血量写成 0,摘下后立刻恢复。默认开启。")
+            .comment("是否启用实际生命值压制;不会使用假血池或伪造死亡。默认开启。")
             .define("bloodbathLockEnabled", true);
         BLOODBATH_ALLOW_TOGGLE = builder
-            .comment("允许用 Ctrl+左键 逐件开关锁血。默认开启。")
+            .comment("允许用 Ctrl+左键 逐件开关压血上限。默认开启。")
             .define("bloodbathAllowToggle", true);
         BLOODBATH_LOCK_VALUE = builder
-            .comment("锁定到多少点生命值。默认 1,最低 0.5。")
+            .comment("固定模式的实际生命上限。默认 1,最低 0.5。")
             .defineInRange("bloodbathLockValue", 1.0D, 0.5D, 1024.0D);
         BLOODBATH_LOCK_MODE = builder
             .comment("锁血方式: FIXED = 固定值(默认), PERCENT = 按最大生命百分比。")
             .defineEnum("bloodbathLockMode", BloodbathLockMode.FIXED);
 
         BLOODBATH_LOCK_PERCENT = builder
-            .comment("百分比模式: 锁定为最大生命的百分之多少。默认 1.0 (即 1%)。")
+            .comment("按当前最大生命计算，25.0 表示 25%。最低 0.5 点，不超过最大生命。调高上限不会自动回血。")
             .defineInRange("bloodbathLockPercent", 1.0D, 0.1D, 100.0D);
 
         SHOW_ACQUISITION_PATHS = builder

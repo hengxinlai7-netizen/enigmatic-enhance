@@ -37,8 +37,8 @@ final class ConfigCommentSelfTest {
     /** "#" 后面紧跟"带点号的全限定名"(例如 com.foo.Bar)也算术语泄漏。 */
     private static final Pattern FQN = Pattern.compile("^#\\s*[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)+");
 
-    /** 55(1.1.29a)+ 3(1.2.2 深渊侵蚀的大地之心)+ 1(1.2.2b 自动熔炼获取途径)= 59。 */
-    private static final int EXPECTED_KEYS = 59;
+    /** 配置模板的完整键数；血战沙场新增 FIXED/PERCENT 两个显式配置项。 */
+    private static final int EXPECTED_KEYS = 62;
 
     /** 抽查:段名.键名 → 默认值文本。 */
     private static final Map<String, String> EXPECTED = Map.ofEntries(
@@ -47,7 +47,9 @@ final class ConfigCommentSelfTest {
         Map.entry("enigmaticenhance.ring.freezeBetrayal", "true"),
         Map.entry("enigmaticenhance.scroll.scaleOfProtectionAttackDamagePercent", "100.0"),
         Map.entry("enigmaticenhance.bagHud.bagTooltipEnabled", "true"),
+        Map.entry("enigmaticenhance.bloodbath.bloodbathLockMode", "\"FIXED\""),
         Map.entry("enigmaticenhance.bloodbath.bloodbathLockValue", "1.0"),
+        Map.entry("enigmaticenhance.bloodbath.bloodbathLockPercent", "1.0"),
         Map.entry("enigmaticenhance.cursedRing.fourthCurseFixResidualPercent", "0.0"),
         Map.entry("enigmaticenhance.gluttony.lockedSaturation", "20.0"),
         Map.entry("enigmaticenhance.pearl.fixEnchantingTable", "true"),

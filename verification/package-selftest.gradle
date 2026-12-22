@@ -1,0 +1,20 @@
+afterEvaluate {
+    tasks.register('selfTestJar', Jar) {
+        dependsOn tasks.named('classes')
+        archiveFileName = 'enigmaticenhance-selftest-4.18.8.jar'
+        destinationDirectory = layout.buildDirectory.dir('libs')
+        from sourceSets.main.output
+        include '**/*.class'
+        include '**/*.json'
+        include '**/*.toml'
+        exclude '**/*SelfTest*.class'
+        exclude '**/test/**'
+        exclude '**/SelfTestBootstrap.class'
+        // Add only the opt-in self-test classes after the production excludes.
+        from sourceSets.main.output.classesDirs
+        include 'com/hengx/enigmaticenhance/test/BloodbathUnsealSelfTest.class'
+        include 'com/hengx/enigmaticenhance/test/BloodbathUnsealSelfTest$*.class'
+        include 'com/hengx/enigmaticenhance/SelfTestBootstrap.class'
+        manifest { attributes 'MixinConfigs': 'enigmaticenhance.mixins.json,enigmaticenhance.optional.mixins.json' }
+    }
+}

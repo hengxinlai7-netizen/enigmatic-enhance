@@ -1,0 +1,8 @@
+gradle.allprojects { project ->
+    project.afterEvaluate {
+        project.tasks.matching { it.name == 'runServer' }.configureEach {
+            systemProperty 'enigmaticenhance.selftest', 'newcontent'
+            systemProperty 'hengx.loglevel', 'INFO'
+        }
+    }
+}

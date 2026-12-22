@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-green.svg)](https://www.minecraft.net/)
 [![Forge](https://img.shields.io/badge/Forge-47.2.20%2B-orange.svg)](https://files.minecraftforge.net/)
-[![Version](https://img.shields.io/badge/Version-4.9.0-blue.svg)](#)
+[![Version](https://img.shields.io/badge/Version-4.18.8-blue.svg)](#)
 [![CurseForge](https://img.shields.io/badge/CurseForge-Enigmatic%20Enhance-f16436.svg)](https://www.curseforge.com/minecraft/mc-mods/enigmatic-enhance)
 
 对 **神秘遗物（Enigmatic Legacy）** 与 **神秘遗物扩展（Enigmatic Addons）** 的改动与扩展，
@@ -36,7 +36,7 @@
 |---|---|
 | **万钧之护卷轴** | 横扫改为雷霆一击；伤害改为直接增伤（全伤害类型）；雷击可逐件开关 |
 | **复苏之叶术石** | 修正飞行开关的生效范围，不再影响其它飞行来源 |
-| **血战沙场之证** | 假血条系统（伤害扣假血、回血无效、假血归零才死亡）；血量锁定重新接管 |
+| **血战沙场之证** | 实际生命值压制（伤害正常扣血、治疗可恢复到配置上限）；支持固定值和最大生命百分比模式 |
 | **救赎之戒** | 去除惩罚条、不再破碎，可与七咒之戒同时佩戴 |
 | **恩惠之典 · 第四诅咒** | 修正与倒转之启 / 无止之言 / 恩惠之典的组合逻辑 |
 | **古旧书袋** | 新增 HUD 同步与工具提示，袋内效果直接可见 |
@@ -223,7 +223,10 @@ Boss 增强与宿命的试炼已拆分为独立模组，均**强制依赖**本�
 
 [enigmaticenhance.bloodbath]
   bloodbathLockEnabled = true
+  bloodbathAllowToggle = true
+  bloodbathLockMode = "FIXED" # 也可以写 "PERCENT"
   bloodbathLockValue = 1.0
+  bloodbathLockPercent = 1.0
 ```
 
 ---
@@ -264,6 +267,16 @@ $env:JAVA_HOME = "C:\Program Files\Microsoft\jdk-21.0.8.9-hotspot"
 ## 更新记录
 
 完整逐版记录见 [CHANGELOG.md](CHANGELOG.md)，各版本产物与自检结论见 [Releases](https://github.com/hengxinlai7-netizen/enigmatic-enhance/releases)。
+
+### 4.18.8
+
+**血战：移除假血池，改为实际生命值压制**
+
+* 移除 `bloodbath_fake` / `bloodbath_pending_death` 假血池、伤害转存和本模组伪造死亡流程。
+* 伤害按原版与其它模组的正常结算链处理；生命值降到零时走原版死亡流程。
+* 治疗仍然有效，但实际生命值不会超过固定值或最大生命百分比计算出的上限；直接 `setHealth` 写入也使用同一上限。
+* 在登录和重生时清除旧假血标签，保留物品逐件开关。摘下、关闭或调高阈值都不会自动补血。
+* `bloodbathLockMode = FIXED | PERCENT`、`bloodbathLockValue` 和 `bloodbathLockPercent` 在 tick、治疗和写血注入路径统一生效。
 
 ### 4.18.7
 
