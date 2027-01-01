@@ -6,6 +6,34 @@
 
 ---
 
+## 4.19.0（正式版）
+
+> 产物：`enigmaticenhance-4.19.0.jar`（980 763 B）
+> SHA-256：`D634F4BAA6B50102A24AD643985E3EDA7057EE031CDDDD2F86E9D5440FDACAEF`
+
+### 暴食之证独立配置
+
+- 新增独立配置文件 `config/enigmaticenhance-gluttony.toml`（模板位于 `defaultconfigs/`）。
+- 可配置佩戴时的锁定饱食度、锁定饱和度、回血间隔与每次回血量；默认仍为饱食度 0、饱和度 20。
+- 原有的 `[enigmaticenhance.gluttony]` 键名保留，只需把旧值从主配置搬到新文件；主配置不再写入该段。
+- 旧的 `RingConfig.gluttony*` 读取方法保留为委托，内部逻辑统一读取新配置文件。
+
+### 星云之眼：可关闭闪避
+
+- 主配置新增 `[enigmaticenhance.eyeOfNebula]`：
+  - `enabled`（默认 `true`）：是否允许本模组关闭星云之眼的闪避。
+  - `allowToggle`（默认 `true`）：是否允许游戏内切换。
+- 游戏内在物品栏里对星云之眼按 **Ctrl+左键** 切换闪避开关；物品说明显示当前状态。
+- 关闭只拦截“受击时概率闪避并传送”这一段，星云之眼的魔法加成/减免和主动传送仍由神秘遗物本体控制。
+- 拦截点使用可选 Mixin（`EyeOfNebulaDodgeMixin`），神秘遗物版本不匹配时自动退回本体行为，不额外崩服。
+
+### 自检
+
+- 新增 `-Denigmaticenhance.selftest=gluttony` 服务端自检，覆盖配置模板/注释、独立配置改值后的饥饿锁定、Ctrl+左键 开关、以及强制 100% 闪避后的受击事件拦截。
+- 自检通过后输出 `[GluttonyEyeSelfTest] ALL-RESULT PASS`；完整日志见 `verification/gluttony-eye-selftest-4190.log.utf8.txt`。
+
+---
+
 ## 4.18.8（正式版）
 
 > 产物：`enigmaticenhance-4.18.8.jar`（974 920 B）

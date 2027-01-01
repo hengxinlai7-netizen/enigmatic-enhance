@@ -102,22 +102,12 @@
 		#佩戴时取消附近的惩罚雷击(不会被点燃、不会掉血、物品不会被清)。默认开启。
 		disableLightningItemClear = true
 
-	#无止暴食之证(神秘佳肴):饱食度锁定与自动回血。
-	[enigmaticenhance.gluttony]
-		#是否启用佩戴效果。默认开启。
+	#星云之眼:允许关闭它的闪避效果。
+	[enigmaticenhance.eyeOfNebula]
+		#是否启用本模组的闪避开关功能。默认开启。
 		enabled = true
-		#佩戴时强制保持的饱食度。默认 0(饥饿条常空)。
-		#Range: 0 ~ 20
-		lockedFoodLevel = 0
-		#佩戴时强制保持的饱和度。默认 20(消耗只扣饱和度)。
-		#Range: 0.0 ~ 20.0
-		lockedSaturation = 20.0
-		#每多少游戏刻回一次血。默认 10 刻(约 0.5 秒)。
-		#Range: 1 ~ 200
-		healIntervalTicks = 10
-		#每次回血恢复多少生命。默认 1 点。
-		#Range: 0.0 ~ 20.0
-		healAmount = 1.0
+		#是否允许在游戏内用 Ctrl+左键 切换闪避。默认开启。
+		allowToggle = true
 
 	#附魔师的珍珠:在神化附魔台与重铸台(神化/远古)上同样生效。
 	[enigmaticenhance.pearl]

@@ -43,7 +43,8 @@
 | **磁吸戒指** | 吸取距离可配置 |
 | **术石** | 掉落权重可配置 |
 | **无知诅咒卷轴** | 添加上限，防止经验溢出 |
-| **无止暴食之证** | 饥饿值锁定为 0、饱和度锁定为 1 |
+| **无止暴食之证** | 饥饿值/饱和度锁定可配置（默认 0 / 20），独立配置文件 `config/enigmaticenhance-gluttony.toml`，自动回血也可调 |
+| **星云之眼** | 可关闭闪避；物品栏里 Ctrl+左键 切换，主配置可开关此功能及是否允许游戏内切换 |
 
 ### 附魔与锻造
 
@@ -208,7 +209,31 @@ Boss 增强与宿命的试炼已拆分为独立模组，均**强制依赖**本�
 
 ## 配置
 
-配置文件：`config/enigmaticenhance-common.toml`
+配置文件：
+
+- 主配置：`config/enigmaticenhance-common.toml`
+- 暴食之证：`config/enigmaticenhance-gluttony.toml`
+
+暴食之证示例（可单独调整锁定饱食度/饱和度）：
+
+```toml
+[enigmaticenhance.gluttony]
+  enabled = true
+  lockedFoodLevel = 0
+  lockedSaturation = 20.0
+  healIntervalTicks = 10
+  healAmount = 1.0
+```
+
+星云之眼闪避开关（主配置）：
+
+```toml
+[enigmaticenhance.eyeOfNebula]
+  enabled = true       # 是否允许本模组关闭闪避
+  allowToggle = true   # 是否允许在游戏内 Ctrl+左键 切换
+```
+
+主配置示例：
 
 ```toml
 [enigmaticenhance.combatInvuln]

@@ -106,7 +106,8 @@ final class TooltipSelfTest {
             "enigmaticaddons:bless_ring", "enigmaticlegacy:cursed_ring", "enigmaticlegacy:berserk_charm",
             "enigmaticaddons:thunder_scroll", "enigmaticlegacy:enchanter_pearl", "enigmaticaddons:lost_engine",
             "enigmaticaddons:adventure_charm", "enigmaticaddons:despair_insignia",
-            "enigmaticdelicacy:gluttony_charm", "enigmaticlegacy:the_twist", "enigmaticlegacy:the_infinitum",
+            "enigmaticdelicacy:gluttony_charm", "enigmaticlegacy:eye_of_nebula",
+            "enigmaticlegacy:the_twist", "enigmaticlegacy:the_infinitum",
             "enigmaticaddons:the_bless"
         };
         for (String id : ids) {
@@ -151,6 +152,27 @@ final class TooltipSelfTest {
             String textOnAgain = first(lines(berserk, on, level, player));
             log(" T23 血战沙场之证 开=" + textOn);
             log(" T23 血战沙场之证 关=" + textOff);
+            ok &= isOn(textOn) && isOff(textOff)
+                && !textOn.equals(textOff) && textOn.equals(textOnAgain);
+            ok &= hasPrefix(textOn) && clean(List.of(textOn, textOff));
+        }
+
+        Item eye = item("enigmaticlegacy:eye_of_nebula");
+        if (eye == null) {
+            log(" T23 星云之眼不存在,跳过该分支");
+        }
+        else if (!RingConfig.eyeOfNebulaDodgeControlEnabled() || !RingConfig.eyeOfNebulaAllowToggle()) {
+            log(" T23 星云之眼闪避开关被配置关闭,跳过该分支");
+        }
+        else {
+            ItemStack on = new ItemStack(eye);
+            String textOn = first(lines(eye, on, level, player));
+            EyeOfNebulaDodgeHandler.setDodgeDisabled(on, true);
+            String textOff = first(lines(eye, on, level, player));
+            EyeOfNebulaDodgeHandler.setDodgeDisabled(on, false);
+            String textOnAgain = first(lines(eye, on, level, player));
+            log(" T23 星云之眼 开=" + textOn);
+            log(" T23 星云之眼 关=" + textOff);
             ok &= isOn(textOn) && isOff(textOff)
                 && !textOn.equals(textOff) && textOn.equals(textOnAgain);
             ok &= hasPrefix(textOn) && clean(List.of(textOn, textOff));
@@ -251,6 +273,7 @@ final class TooltipSelfTest {
         java.util.Map.entry("enigmaticaddons:bless_ring", 2),
         java.util.Map.entry("enigmaticlegacy:cursed_ring", 2),
         java.util.Map.entry("enigmaticlegacy:berserk_charm", 2),
+        java.util.Map.entry("enigmaticlegacy:eye_of_nebula", 2),
         java.util.Map.entry("enigmaticaddons:thunder_scroll", 2),
         java.util.Map.entry("enigmaticlegacy:enchanter_pearl", 2),
         java.util.Map.entry("enigmaticaddons:lost_engine", 2),

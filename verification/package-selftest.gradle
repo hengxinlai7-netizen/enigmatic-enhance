@@ -1,7 +1,7 @@
 afterEvaluate {
     tasks.register('selfTestJar', Jar) {
         dependsOn tasks.named('classes')
-        archiveFileName = 'enigmaticenhance-selftest-4.18.8.jar'
+        archiveFileName = 'enigmaticenhance-selftest-4.19.0.jar'
         destinationDirectory = layout.buildDirectory.dir('libs')
         from sourceSets.main.output
         include '**/*.class'

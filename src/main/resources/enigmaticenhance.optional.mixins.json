@@ -6,6 +6,7 @@
     "compatibilityLevel": "JAVA_17",
     "refmap": "enigmaticenhance.refmap.json",
     "mixins": [
+        "EyeOfNebulaDodgeMixin",
         "AncientReforgeMixin",
         "LivingEntityDemonSetMixin",
         "LivingEntityEffectSealMixin",

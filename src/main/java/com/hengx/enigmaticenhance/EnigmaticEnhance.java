@@ -24,7 +24,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
  *     ({@code SuperAddonHandlerMixin} 让 {@code isPunishedOne} 恒为 false);</li>
  * <li>千咒卷轴与「造物主的恩赐」可同戴({@code CursedScrollMixin});</li>
  * </ol>
- * 全部开关与数值见 {@code config/enigmaticenhance-common.toml}。
+ * 主开关与数值见 {@code config/enigmaticenhance-common.toml};
+ * 暴食之证的锁定值见 {@code config/enigmaticenhance-gluttony.toml}。
  */
 @Mod(EnigmaticEnhance.MODID)
 public class EnigmaticEnhance {
@@ -63,6 +64,8 @@ public class EnigmaticEnhance {
         MOD_BUS = modBus;
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, RingConfig.SPEC, "enigmaticenhance-common.toml");
+        // 4.19.0:暴食之证的饱食度/饱和度锁定改为独立配置文件
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, GluttonyConfig.SPEC, "enigmaticenhance-gluttony.toml");
         // 2.5.0:物品级开关(禁用表 + 大地护符记录上限)
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, ItemConfig.SPEC, "enigmaticenhance-items.toml");
 

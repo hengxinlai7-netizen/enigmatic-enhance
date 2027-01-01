@@ -26,6 +26,8 @@ public final class SelfTestBootstrap {
             RingSelfTest.register();
         } else if (selftest.contains("hellblade")) {
             HellBladeThunderSelfTest.register();
+        } else if (selftest.contains("gluttony")) {
+            GluttonyEyeSelfTest.register();
         } else if (selftest.contains("newcontent")) {
             com.hengx.enigmaticenhance.test.BloodbathUnsealSelfTest.register();
         } else if (selftest.contains("execution")) {

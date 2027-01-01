@@ -42,6 +42,7 @@ public final class ItemTooltips {
     private static final int KIND_ANTIQUE_BAG = 9;
     private static final int KIND_BERSERK_CHARM = 10;
     private static final int KIND_EARTH_HEART = 11;
+    private static final int KIND_EYE_OF_NEBULA = 12;
 
     private ItemTooltips() {}
 
@@ -151,6 +152,14 @@ public final class ItemTooltips {
                     add(lines, body(percentage ? "add.berserk.percent" : "add.berserk", cap, status));
                 }
             }
+            case KIND_EYE_OF_NEBULA -> {
+                if (RingConfig.eyeOfNebulaDodgeControlEnabled()) {
+                    boolean dodgeEnabled = !EyeOfNebulaDodgeHandler.isDodgeDisabled(stack);
+                    Component status = RingConfig.eyeOfNebulaAllowToggle() ? state(dodgeEnabled)
+                        : body(dodgeEnabled ? "add.eyeOfNebula.on" : "add.eyeOfNebula.off");
+                    add(lines, body("add.eyeOfNebula", status));
+                }
+            }
             default -> {
                 if (BooksHandler.isTargetBook(stack)) {
                     if (RingConfig.booksEnabled()) {
@@ -208,6 +217,9 @@ public final class ItemTooltips {
         }
         if (RingConfig.GLUTTONY_CHARM_ID.equals(id)) {
             return KIND_GLUTTONY;
+        }
+        if (RingConfig.EYE_OF_NEBULA_ID.equals(id)) {
+            return KIND_EYE_OF_NEBULA;
         }
         if (RingConfig.ENCHANTER_PEARL_ID.equals(id)) {
             return KIND_PEARL;

@@ -38,7 +38,7 @@ final class ConfigCommentSelfTest {
     private static final Pattern FQN = Pattern.compile("^#\\s*[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)+");
 
     /** 配置模板的完整键数；血战沙场新增 FIXED/PERCENT 两个显式配置项。 */
-    private static final int EXPECTED_KEYS = 62;
+    private static final int EXPECTED_KEYS = 64;
 
     /** 抽查:段名.键名 → 默认值文本。 */
     private static final Map<String, String> EXPECTED = Map.ofEntries(
@@ -52,6 +52,8 @@ final class ConfigCommentSelfTest {
         Map.entry("enigmaticenhance.bloodbath.bloodbathLockPercent", "1.0"),
         Map.entry("enigmaticenhance.cursedRing.fourthCurseFixResidualPercent", "0.0"),
         Map.entry("enigmaticenhance.gluttony.lockedSaturation", "20.0"),
+        Map.entry("enigmaticenhance.eyeOfNebula.enabled", "true"),
+        Map.entry("enigmaticenhance.eyeOfNebula.allowToggle", "true"),
         Map.entry("enigmaticenhance.pearl.fixEnchantingTable", "true"),
         Map.entry("enigmaticenhance.books.enabled", "true"),
         Map.entry("enigmaticenhance.autoSmelt.yieldToWonderenchant", "true"),
@@ -76,13 +78,18 @@ final class ConfigCommentSelfTest {
         Map<String, String> config = new LinkedHashMap<>();
         try {
             for (String name : tomlNames()) {
+                // META-INF/mods.toml 是模组描述，不是玩家配置，里面的长注释块不参与体检。
+                if (name.startsWith("META-INF/")) {
+                    continue;
+                }
                 List<String> lines = readToml(name);
                 if (lines.isEmpty()) {
                     continue;
                 }
                 tomls.add(name);
                 maxBlock = Math.max(maxBlock, checkComments(name, lines, allCommentLines));
-                if (name.endsWith("enigmaticenhance-common.toml")) {
+                if (name.endsWith("enigmaticenhance-common.toml")
+                    || name.endsWith("enigmaticenhance-gluttony.toml")) {
                     parse(name, lines, config);
                 }
             }

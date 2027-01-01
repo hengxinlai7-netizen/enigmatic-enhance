@@ -49,7 +49,7 @@ public final class ItemToggleHandler {
     public static synchronized List<Target> targets() {
         if (targets == null) {
             targets = List.of(ScrollHandler.TOGGLE_TARGET, BloodbathHandler.TOGGLE_TARGET,
-                RevivalLeafStoneHandler.TOGGLE_TARGET);
+                RevivalLeafStoneHandler.TOGGLE_TARGET, EyeOfNebulaDodgeHandler.TOGGLE_TARGET);
         }
         return targets;
     }

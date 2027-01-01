@@ -14,8 +14,9 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * 本模组的全部可配置项。
- * 分段:omni(全属性属性本身)、ring(救赎之戒)、scroll(卷轴,默认关闭)、engine(失落引擎)、debug。
+ * 本模组的主配置文件(config/enigmaticenhance-common.toml)。
+ * 分段:omni(全属性属性本身)、ring(救赎之戒)、scroll(卷轴,默认关闭)、engine(失落引擎)、eyeOfNebula、debug。
+ * 暴食之证的饱食度/饱和度锁定位于独立的 {@link GluttonyConfig}。
  */
 public final class RingConfig {
 
@@ -42,6 +43,8 @@ public final class RingConfig {
     public static final ResourceLocation BERSERK_CHARM_ID = new ResourceLocation("enigmaticlegacy", "berserk_charm");
     /** 神秘佳肴(Enigmatic Delicacy)的「无止暴食之证」。注册名取自其 zh_cn.json 的 item.enigmaticdelicacy.gluttony_charm。 */
     public static final ResourceLocation GLUTTONY_CHARM_ID = new ResourceLocation("enigmaticdelicacy", "gluttony_charm");
+    /** 神秘遗物的「星云之眼」。 */
+    public static final ResourceLocation EYE_OF_NEBULA_ID = new ResourceLocation("enigmaticlegacy", "eye_of_nebula");
     /** 神秘遗物的「附魔师的珍珠」。注册名取自其 zh_cn.json 的 item.enigmaticlegacy.enchanter_pearl。 */
     public static final ResourceLocation ENCHANTER_PEARL_ID = new ResourceLocation("enigmaticlegacy", "enchanter_pearl");
 
@@ -178,11 +181,9 @@ public final class RingConfig {
     public static final ForgeConfigSpec.BooleanValue FOURTH_CURSE_FIX_ENABLED;
     public static final ForgeConfigSpec.DoubleValue FOURTH_CURSE_FIX_RESIDUAL_PERCENT;
     public static final ForgeConfigSpec.BooleanValue ENGINE_DISABLE_LIGHTNING_ITEM_CLEAR;
-    public static final ForgeConfigSpec.BooleanValue GLUTTONY_ENABLED;
-    public static final ForgeConfigSpec.IntValue GLUTTONY_LOCKED_FOOD_LEVEL;
-    public static final ForgeConfigSpec.DoubleValue GLUTTONY_LOCKED_SATURATION;
-    public static final ForgeConfigSpec.IntValue GLUTTONY_HEAL_INTERVAL_TICKS;
-    public static final ForgeConfigSpec.DoubleValue GLUTTONY_HEAL_AMOUNT;
+    /** 4.19.0:星云之眼闪避开关。 */
+    public static final ForgeConfigSpec.BooleanValue EYE_OF_NEBULA_DODGE_CONTROL_ENABLED;
+    public static final ForgeConfigSpec.BooleanValue EYE_OF_NEBULA_ALLOW_TOGGLE;
     public static final ForgeConfigSpec.BooleanValue PEARL_FIX_ENCHANTING_TABLE;
     public static final ForgeConfigSpec.BooleanValue PEARL_FREE_REFORGE;
     public static final ForgeConfigSpec.BooleanValue BOOKS_ENABLED;
@@ -521,22 +522,13 @@ public final class RingConfig {
             .define("disableLightningItemClear", true);
         builder.pop();
 
-        builder.comment("无止暴食之证(神秘佳肴):饱食度锁定与自动回血。")
-            .push("gluttony");
-        GLUTTONY_ENABLED = builder.comment("是否启用佩戴效果。默认开启。")
+        builder.comment("星云之眼:允许关闭它的闪避效果。").push("eyeOfNebula");
+        EYE_OF_NEBULA_DODGE_CONTROL_ENABLED = builder
+            .comment("是否启用本模组的闪避开关功能。默认开启。")
             .define("enabled", true);
-        GLUTTONY_LOCKED_FOOD_LEVEL = builder
-            .comment("佩戴时强制保持的饱食度。默认 0(饥饿条常空)。")
-            .defineInRange("lockedFoodLevel", 0, 0, 20);
-        GLUTTONY_LOCKED_SATURATION = builder
-            .comment("佩戴时强制保持的饱和度。默认 20(消耗只扣饱和度)。")
-            .defineInRange("lockedSaturation", 20.0D, 0.0D, 20.0D);
-        GLUTTONY_HEAL_INTERVAL_TICKS = builder
-            .comment("每多少游戏刻回一次血。默认 10 刻(约 0.5 秒)。")
-            .defineInRange("healIntervalTicks", 10, 1, 200);
-        GLUTTONY_HEAL_AMOUNT = builder
-            .comment("每次回血恢复多少生命。默认 1 点。")
-            .defineInRange("healAmount", 1.0D, 0.0D, 20.0D);
+        EYE_OF_NEBULA_ALLOW_TOGGLE = builder
+            .comment("是否允许在游戏内用 Ctrl+左键 切换闪避。默认开启。")
+            .define("allowToggle", true);
         builder.pop();
 
         builder.comment("附魔师的珍珠:在神化附魔台与重铸台(神化/远古)上同样生效。").push("pearl");
@@ -768,28 +760,39 @@ public final class RingConfig {
         return ENGINE_DISABLE_LIGHTNING_ITEM_CLEAR.get();
     }
 
+    /** 4.19.0:是否启用星云之眼的闪避开关功能。 */
+    public static boolean eyeOfNebulaDodgeControlEnabled() {
+        return EYE_OF_NEBULA_DODGE_CONTROL_ENABLED.get();
+    }
+
+    /** 4.19.0:是否允许游戏内 Ctrl+左键 切换星云之眼闪避。 */
+    public static boolean eyeOfNebulaAllowToggle() {
+        return EYE_OF_NEBULA_ALLOW_TOGGLE.get();
+    }
+
+    /** 兼容旧调用:暴食之证的配置已移到独立文件 {@link GluttonyConfig}。 */
     public static boolean gluttonyEnabled() {
-        return GLUTTONY_ENABLED.get();
+        return GluttonyConfig.gluttonyEnabled();
     }
 
-    /** 佩戴时被钉住的饱食度(默认 0)。 */
+    /** 兼容旧调用:佩戴时被钉住的饱食度(默认 0)。 */
     public static int gluttonyLockedFoodLevel() {
-        return GLUTTONY_LOCKED_FOOD_LEVEL.get();
+        return GluttonyConfig.gluttonyLockedFoodLevel();
     }
 
-    /** 佩戴时被钉住的饱和度(默认 20)。 */
+    /** 兼容旧调用:佩戴时被钉住的饱和度(默认 20)。 */
     public static float gluttonyLockedSaturation() {
-        return GLUTTONY_LOCKED_SATURATION.get().floatValue();
+        return GluttonyConfig.gluttonyLockedSaturation();
     }
 
-    /** 回血间隔(tick,默认 10)。 */
+    /** 兼容旧调用:回血间隔(tick,默认 10)。 */
     public static int gluttonyHealIntervalTicks() {
-        return GLUTTONY_HEAL_INTERVAL_TICKS.get();
+        return GluttonyConfig.gluttonyHealIntervalTicks();
     }
 
-    /** 每次治疗的生命值(默认 1.0)。 */
+    /** 兼容旧调用:每次治疗的生命值(默认 1.0)。 */
     public static float gluttonyHealAmount() {
-        return GLUTTONY_HEAL_AMOUNT.get().floatValue();
+        return GluttonyConfig.gluttonyHealAmount();
     }
 
     /** 是否修复珍珠在神化附魔台上的失效(默认 true)。 */
@@ -1368,6 +1371,11 @@ public static boolean handOfExecutionEnabled() {
      */
     public static Item gluttonyCharmItem() {
         return itemOrNull(GLUTTONY_CHARM_ID);
+    }
+
+    /** 星云之眼(严格按注册表 id;缺失返回 null,不抛异常)。 */
+    public static Item eyeOfNebulaItem() {
+        return itemOrNull(EYE_OF_NEBULA_ID);
     }
 
     /** 附魔师的珍珠(严格按注册表 id;缺失返回 null,不抛异常)。 */
